@@ -8,6 +8,7 @@ import { toProduct, type ProductRow } from "@/lib/services/catalog"
 import { planImageSync, type ImageRow } from "@/lib/services/image-sync"
 import { applyDiscount } from "@/lib/discount"
 import { normalizeSizes, totalSizeStock, type ProductSize } from "@/lib/product-sizes"
+import { refreshStorefront } from "@/lib/services/storefront-refresh"
 
 // Admin product/category management against the real database. Authorization
 // is enforced by Postgres RLS (every write requires is_admin()), not by this
@@ -60,7 +61,13 @@ function isValidSlug(slug: string): boolean {
   return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)
 }
 
-function ok<T>(data: T): Result<T> {
+// Every successful write ends here, so it is also where the storefront's
+// shared catalog cache is told to refresh: the admin's change shows on the
+// shop's next page load (storefront-cache.ts). A failed refresh never turns a
+// saved change into an error; the cache then catches up within
+// CATALOG_MAX_AGE_SECONDS on its own.
+async function ok<T>(data: T): Promise<Result<T>> {
+  await refreshStorefront()
   return { success: true, data }
 }
 

@@ -109,6 +109,11 @@ screen reader.
 
 ## What an admin controls
 
+Storefront pages read the catalog (categories, products, sale events) from a
+shared cache that refreshes at least once a minute (see
+[docs/architecture.md](docs/architecture.md)). Saving a product, category or
+sale event in Admin refreshes it at once.
+
 - **Products, categories, orders, customers** — Admin → the matching page.
 - **Dashboard** — Admin → Dashboard: revenue, orders and average order value
   for the last 7, 30 or 90 days (each compared with the same number of days
@@ -221,7 +226,7 @@ The site is built for Vercel + Supabase. Do these in order; each step says where
 
 ### 1. Supabase project
 
-1. **Database.** Apply `supabase/migrations/0001` … `0031` in order (or
+1. **Database.** Apply `supabase/migrations/0001` … `0032` in order (or
    `supabase/combined-migration.sql`, which holds `0001` … `0017`, then the
    later files one by one). `0017` is the production hardening from the
    advisors' report (see [Security](#security)); `0024` and `0025` are the
@@ -428,9 +433,10 @@ are not stored by the shop. The privacy policy says this.
 2. **Spending cap.** Every question is one Gemini call. In the Google Cloud
    console for that project, set a budget alert, and a quota on the Generative
    Language API if you want a hard ceiling. The app also limits each visitor to
-   10 questions a minute and 60 an hour (`src/lib/ai/rate-limit.ts`). That limit
-   is kept in each server instance's memory, so on Vercel it is best effort, not
-   a ceiling.
+   10 questions a minute and 60 an hour (`src/lib/ai/rate-limit.ts`). The count
+   is kept in the database (migration 0032), so it holds across every server
+   instance Vercel runs. If the database can't be reached, each instance counts
+   in its own memory until it can.
 3. **The server's settings.** Add these to `.env` (local) and to Vercel
    (Production and Preview), then redeploy:
 

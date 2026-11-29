@@ -7,11 +7,11 @@ import { isAssistantConfigured } from "@/lib/ai/config"
 import { ASSISTANT_LIMITS } from "@/lib/ai/limits"
 import { streamReply } from "@/lib/ai/gemini"
 import { encodeEvent } from "@/lib/ai/ndjson"
-import { ASSISTANT_RATE_WINDOWS, createRateLimiter } from "@/lib/ai/rate-limit"
 import type { AssistantProduct, AssistantStreamEvent } from "@/lib/ai/types"
 import type { Locale } from "@/lib/i18n/config"
 import { nameOf } from "@/lib/i18n/content"
 import { getLocale } from "@/lib/i18n/server"
+import { hitAssistantRateLimit } from "@/lib/services/assistant-rate-limit"
 import { isOnSale, type ProductWithCategory } from "@/lib/services/catalog"
 
 // The shopping assistant (components/assistant): the browser sends the
@@ -33,14 +33,12 @@ import { isOnSale, type ProductWithCategory } from "@/lib/services/catalog"
 // Gemini usually answers in a few seconds, but now and then takes far longer.
 export const maxDuration = 60
 
-// Lives as long as this server process (see rate-limit.ts for what that means).
-const limiter = createRateLimiter(ASSISTANT_RATE_WINDOWS)
-
 export async function POST(request: NextRequest) {
   if (!isAssistantConfigured()) return failure(503, "unconfigured")
   if (!isSameOrigin(request)) return failure(403, "forbidden")
 
-  const rate = limiter.hit(clientIp(request))
+  // Counted in the database, shared by every server copy (migration 0032).
+  const rate = await hitAssistantRateLimit(clientIp(request))
   if (!rate.allowed) {
     return NextResponse.json(
       { code: "too_many" },

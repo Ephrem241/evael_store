@@ -1,11 +1,14 @@
+import { createHash } from "node:crypto"
+
 // How often one visitor may ask the assistant: every question costs the shop
-// a Gemini call. Sliding windows per key (the visitor's IP address), kept in
-// this server process's memory.
+// a Gemini call.
 //
-// Best effort, honestly described: on a host that runs several copies of the
-// server (Vercel functions), each copy counts on its own, and the counts
-// vanish when it restarts. It stops one visitor from hammering the chat; the
-// real ceiling is the spending cap set on the Gemini key (README).
+// The count that matters is shared by every server copy, in Postgres
+// (migration 0032, lib/services/assistant-rate-limit.ts): a host like Vercel
+// runs several copies, and a count in one copy's memory would let a visitor
+// ask once per copy. The in-memory limiter below is only the fallback for
+// when that shared count can't be reached, so the chat keeps a limit even
+// then. The real ceiling stays the spending cap on the Gemini key (README).
 
 export interface RateWindow {
   /** Window length in milliseconds. */
@@ -51,5 +54,20 @@ export function createRateLimiter(windows: RateWindow[], now: () => number = Dat
       if (hits.size > MAX_KEYS) hits.delete(hits.keys().next().value!)
       return { allowed: true }
     },
+  }
+}
+
+// The shared count's key for a visitor: a SHA-256 hash of the address, so the
+// database never stores an IP address. Same address, same key, on every copy.
+export function rateLimitKey(ip: string): string {
+  return createHash("sha256").update(`assistant:${ip}`).digest("hex")
+}
+
+// The windows as the database function takes them: lengths in whole seconds
+// and the hits each allows.
+export function windowsForDatabase(windows: RateWindow[]): { seconds: number[]; maxHits: number[] } {
+  return {
+    seconds: windows.map((w) => Math.max(1, Math.round(w.ms / 1000))),
+    maxHits: windows.map((w) => w.max),
   }
 }
