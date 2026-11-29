@@ -51,10 +51,11 @@ live orders.
 | `src/lib/supabase/` | `client.ts` for the browser, `server.ts` for the server |
 | `src/lib/email/`, `src/lib/ai/` | Resend email outbox and the Gemini assistant |
 | `src/proxy.ts` | Next 16's replacement for `middleware.ts`: protects `/account`, `/checkout`, `/orders`, `/order` and `/admin` on the server, and handles `?lang=` |
-| `supabase/migrations/` | Numbered SQL migrations (`0001` to `0031`) |
+| `supabase/migrations/` | Numbered SQL migrations (`0001` to `0032`) |
 | `scripts/` | Seed scripts, the i18n checker, the secrets checker and the smoke test |
 | `e2e/` | Playwright specs. `e2e/support/` holds the setup, teardown and safety rules |
 | `docs/design/` | Redesign specs and mockups |
+| `docs/architecture.md` | How the shop scales: each layer, what it costs, and when to add the next one |
 
 ## Rules
 
@@ -78,7 +79,7 @@ live orders.
   `use-require-admin` hook in the browser is a backup. Keep all three.
 
 **Database changes**
-- Add a new numbered file in `supabase/migrations/` (the next one is `0032_...`).
+- Add a new numbered file in `supabase/migrations/` (the next one is `0033_...`).
   Never edit a migration that has already shipped.
 - Make migrations safe to re-run where you can, and make copy updates
   conditional on the old wording, as `0024` and `0025` do.
@@ -120,6 +121,43 @@ live orders.
 - The assistant may only use facts the server gives it
   (`src/lib/ai/assistant-prompt.ts`), and the server checks every product link
   it returns.
+
+**Architecture and scaling** (the reasoning is in `docs/architecture.md`)
+- Start simple: one app on Vercel and one Supabase database is enough for
+  this shop. Add a layer only when something actually breaks or is measured
+  to be slow, and write down what it costs (in `docs/architecture.md`).
+- When something is slow, check in this order: a missing index, then
+  caching, then queueing slow work. Read replicas and sharding come last and
+  need the user's go-ahead.
+- Servers keep no state. Vercel runs several copies of the app and any copy
+  may answer any request, so nothing about a visitor may live in a module
+  variable or in server memory between requests: no sessions, counters,
+  carts or rate limits. Put it in Postgres (as `rate_limit_hits` does) or in
+  the browser. Only a fallback may live in memory, as in
+  `src/lib/services/assistant-rate-limit.ts`.
+- Connections: all database access goes through the Supabase client
+  (PostgREST, which pools connections). If a direct Postgres connection is
+  ever added, use Supabase's pooler URL (port 6543), never the direct one.
+- Indexes: a new query that filters or sorts a growing table (orders,
+  reviews, outboxes) gets an index in the same migration.
+- Caching: data that is the same for every visitor and read far more than
+  written (catalog, categories, sale events) is cached across requests with
+  `unstable_cache`, read through `src/lib/supabase/public.ts`, and tagged
+  (`CATALOG_TAG` in `src/lib/services/cache-tags.ts`, or a new tag). Every
+  admin write to that data clears the tag (`refreshStorefront()`). Decide
+  and document how stale each item may be.
+- Never cache money, stock decisions or per-person data: order totals,
+  delivery fees, payment status, carts, orders, accounts and admin pages are
+  always read live, and `place_order` stays the authority. Anything time-based
+  (when a sale starts or ends) is applied per request, outside the cache.
+- Slow or third-party work never runs while the shopper waits. Emails,
+  Telegram alerts and similar go into an outbox table (`email_outbox`,
+  `telegram_outbox`) and `/api/email/dispatch` sends them, with retries, an
+  attempt limit and an idempotency key. A new kind of notification uses the
+  same pattern, and failed jobs must be visible to someone.
+- Don't add new infrastructure (Redis, a queue service, a second database)
+  without asking. Postgres already covers shared state, queues and
+  counters at this shop's size.
 
 **Tests**
 - Put a `*.test.ts` file next to any pure logic you add or change. Vitest runs
