@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/client"
 import { translate } from "@/lib/i18n/translate"
 import type { SaleEvent } from "@/lib/sale-events"
+import { refreshStorefront } from "@/lib/services/storefront-refresh"
 
 // Admin management of holiday / special sale events (the sale_events table,
 // migration 0029). RLS lets only admins write; a refused write affects zero
@@ -56,6 +57,7 @@ export async function fetchAdminSaleEvents(): Promise<SaleEvent[]> {
 export async function createSaleEvent(input: SaleEventFormValues): Promise<Result<SaleEvent>> {
   const { data, error } = await createClient().from("sale_events").insert(columns(input)).select("*").single()
   if (error) return failure(error.code)
+  await refreshStorefront()
   return { success: true, data: data as SaleEvent }
 }
 
@@ -63,6 +65,7 @@ export async function updateSaleEvent(id: string, input: SaleEventFormValues): P
   const { data, error } = await createClient().from("sale_events").update(columns(input)).eq("id", id).select("*")
   if (error) return failure(error.code)
   if (!data || data.length === 0) return { success: false, error: translate("errors.notAllowed") }
+  await refreshStorefront()
   return { success: true, data: data[0] as SaleEvent }
 }
 
@@ -70,6 +73,7 @@ export async function setSaleEventActive(id: string, isActive: boolean): Promise
   const { data, error } = await createClient().from("sale_events").update({ is_active: isActive }).eq("id", id).select("id")
   if (error) return failure(error.code)
   if (!data || data.length === 0) return { success: false, error: translate("errors.notAllowed") }
+  await refreshStorefront()
   return { success: true, data: undefined }
 }
 
@@ -77,5 +81,6 @@ export async function deleteSaleEvent(id: string): Promise<Result> {
   const { data, error } = await createClient().from("sale_events").delete().eq("id", id).select("id")
   if (error) return failure(error.code)
   if (!data || data.length === 0) return { success: false, error: translate("errors.notAllowed") }
+  await refreshStorefront()
   return { success: true, data: undefined }
 }

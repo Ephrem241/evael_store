@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { ASSISTANT_RATE_WINDOWS, createRateLimiter } from "@/lib/ai/rate-limit"
+import { ASSISTANT_RATE_WINDOWS, createRateLimiter, rateLimitKey, windowsForDatabase } from "@/lib/ai/rate-limit"
 
 function clock(start = 1_000_000) {
   let now = start
@@ -54,5 +54,25 @@ describe("createRateLimiter", () => {
     }
     // 100 requests over ~16.5 minutes: the per-minute window lets 6 a minute through, the hourly one caps it at 60.
     expect(allowed).toBe(60)
+  })
+})
+
+describe("rateLimitKey", () => {
+  it("is a stable 64-character hex hash that never contains the address", () => {
+    const key = rateLimitKey("196.188.1.2")
+    expect(key).toMatch(/^[0-9a-f]{64}$/)
+    expect(key).toBe(rateLimitKey("196.188.1.2"))
+    expect(key).not.toBe(rateLimitKey("196.188.1.3"))
+    expect(key).not.toContain("196")
+  })
+})
+
+describe("windowsForDatabase", () => {
+  it("turns the windows into whole seconds and limits, in order", () => {
+    expect(windowsForDatabase(ASSISTANT_RATE_WINDOWS)).toEqual({ seconds: [60, 3600], maxHits: [10, 60] })
+  })
+
+  it("never sends a window shorter than a second", () => {
+    expect(windowsForDatabase([{ ms: 200, max: 1 }]).seconds).toEqual([1])
   })
 })
