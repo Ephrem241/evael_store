@@ -170,21 +170,19 @@ screen reader.
 - **Deals countdown** — Admin → Homepage → "Offer ends". While that moment is
   in the future the banner shows a live countdown; leave it empty for none. A
   countdown is never invented.
-- **Free delivery** — the `store_settings` row `free_delivery_threshold` (ETB).
-  Orders whose subtotal is strictly above it ship free; the database applies it
-  when it prices the order. The announcement bar, cart hint and product page
-  mention the offer only while that row exists — delete it to switch the offer
-  off everywhere.
-- **Delivery fees** — one row per city in `delivery_fees` (`Other` is the
-  fallback). There is no admin screen for these yet; edit them in the Supabase
-  dashboard. The Delivery page lists them.
-- **Contact details and return window** — the footer pages (Contact, Delivery,
-  Returns, FAQ, About, Privacy, Terms) show only what the shop has set. Add
-  these `store_settings` rows (key → JSON value) in the Supabase dashboard:
-  `contact_email`, `contact_phone`, `contact_address`, `support_hours` (text)
-  and `return_window_days` (a whole number of days, 1–365). Until they exist the
-  Contact page says the details are coming and the Returns page states no time
-  limit — nothing is invented. There is no admin screen for these yet.
+- **Free delivery** — Admin → Settings → Delivery & store policies
+  (`free_delivery_threshold` in `store_settings`, ETB). Orders whose subtotal
+  is strictly above it ship free; the database applies it when it prices the
+  order. The announcement bar, cart hint and product page mention the offer
+  only while it is set — leave it empty and save to switch the offer off
+  everywhere.
+- **Delivery fees** — Admin → Settings → Delivery fees by city (`delivery_fees`
+  table, `Other` is the fallback). The checkout and Delivery page read these
+  live.
+- **Contact details and return window** — Admin → Settings (`contact_*`,
+  `support_hours`, `return_window_days` in `store_settings`). Until they are
+  set the Contact page says the details are coming and the Returns page states
+  no time limit — nothing is invented.
 - **Privacy policy and terms** — plain-language drafts that describe what the
   store actually does (cash on delivery, the data it keeps, the cookies it
   sets). Have the owner, ideally with a lawyer, review both — and the Amharic

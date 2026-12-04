@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { productSchema } from "@/components/admin/product-schema"
 import { categorySchema } from "@/components/admin/category-schema"
+import { storeOperationsSchema, storeSettingsSchema } from "@/components/admin/store-settings-schema"
 
 const product = {
   name_en: "Woven Basket",
@@ -95,5 +96,55 @@ describe("categorySchema", () => {
   it("rejects a bad slug and a malformed image address", () => {
     expect(fieldsWithErrors(categorySchema.safeParse({ ...category, slug: "Kitchen & Dining" }))).toContain("slug")
     expect(fieldsWithErrors(categorySchema.safeParse({ ...category, image_url: "kitchen.jpg" }))).toContain("image_url")
+  })
+})
+
+describe("storeSettingsSchema & storeOperationsSchema", () => {
+  it("accepts empty optional contact fields and valid values", () => {
+    expect(
+      storeSettingsSchema.safeParse({ phone: "", whatsapp: "", telegram: "", email: "", address: "", hours: "" }).success
+    ).toBe(true)
+    expect(
+      storeSettingsSchema.safeParse({
+        phone: "+251911223344",
+        whatsapp: "0911223344",
+        telegram: "@evaelstores",
+        email: "shop@example.com",
+        address: "Addis Ababa",
+        hours: "9am - 6pm",
+      }).success
+    ).toBe(true)
+  })
+
+  it("accepts empty optional policy values and valid delivery fees", () => {
+    expect(
+      storeOperationsSchema.safeParse({
+        freeDeliveryThreshold: "",
+        returnWindowDays: "",
+        deliveryFees: [
+          { city: "Addis Ababa", fee: "300" },
+          { city: "Other", fee: "0" },
+        ],
+      }).success
+    ).toBe(true)
+    expect(
+      storeOperationsSchema.safeParse({
+        freeDeliveryThreshold: "5000",
+        returnWindowDays: "14",
+        deliveryFees: [{ city: "Addis Ababa", fee: "300" }],
+      }).success
+    ).toBe(true)
+  })
+
+  it("rejects non-positive thresholds, fractional/out-of-range return days, and negative delivery fees", () => {
+    expect(
+      fieldsWithErrors(
+        storeOperationsSchema.safeParse({
+          freeDeliveryThreshold: "0",
+          returnWindowDays: "14.5",
+          deliveryFees: [{ city: "Addis Ababa", fee: "-10" }],
+        })
+      )
+    ).toEqual(expect.arrayContaining(["freeDeliveryThreshold", "returnWindowDays", "deliveryFees.0.fee"]))
   })
 })

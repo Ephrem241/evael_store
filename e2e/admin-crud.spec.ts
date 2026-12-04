@@ -134,6 +134,7 @@ test.describe("Admin CRUD", () => {
     await test.step("deletes it", async () => {
       await page.goto("/admin/products")
       await productRow(page, product.name_en).getByRole("button", { name: en.admin.products.delete }).click()
+      await page.getByRole("dialog", { name: en.admin.products.deleteTitle }).getByRole("button", { name: en.common.delete }).click()
       await toast(page, en.admin.products.deleted.replace("{name}", product.name_en))
       await expect.poll(flags).toBeNull()
     })

@@ -19,9 +19,9 @@ test.describe("Flow 4: an administrator running the shop", () => {
       for (const label of [en.admin.dashboard.totalRevenue, en.admin.dashboard.averageOrder, en.admin.dashboard.productsInStock, en.admin.dashboard.salesPerformance, en.admin.dashboard.recentOrders]) {
         await expect(main).toContainText(label)
       }
-      // Dashboard, Orders, Customers, Messages, Homepage and Settings are links; Products is a group.
+      // Dashboard, Customers, Messages, Homepage and Settings are links; Products and Orders are groups.
       const nav = page.getByRole("navigation", { name: en.admin.nav.label })
-      for (const label of [en.admin.nav.dashboard, en.admin.nav.orders, en.admin.nav.customers, en.admin.nav.messages, en.admin.nav.homepage, en.admin.nav.settings]) {
+      for (const label of [en.admin.nav.dashboard, en.admin.nav.customers, en.admin.nav.messages, en.admin.nav.homepage, en.admin.nav.settings]) {
         await expect(nav.getByRole("link", { name: label })).toBeVisible()
       }
       await expect(nav.getByRole("link", { name: en.admin.nav.dashboard })).toHaveAttribute("aria-current", "page")
@@ -29,6 +29,12 @@ test.describe("Flow 4: an administrator running the shop", () => {
       await expect(products).toHaveAttribute("aria-expanded", "false")
       await products.click()
       for (const label of [en.admin.nav.allProducts, en.admin.nav.addProduct, en.admin.nav.categories]) {
+        await expect(nav.getByRole("link", { name: label, exact: true })).toBeVisible()
+      }
+      const orders = nav.getByRole("button", { name: en.admin.nav.orders })
+      await expect(orders).toHaveAttribute("aria-expanded", "false")
+      await orders.click()
+      for (const label of [en.admin.nav.allOrders, en.admin.nav.deliveredOrders]) {
         await expect(nav.getByRole("link", { name: label, exact: true })).toBeVisible()
       }
     })
@@ -93,7 +99,7 @@ test.describe("Flow 4: an administrator running the shop", () => {
     const order = await placeOrderAs(shopper, [{ product_id: item.id, quantity: 1 }])
 
     await test.step("finds the order in the order list and opens it", async () => {
-      await page.getByRole("navigation", { name: en.admin.nav.label }).getByRole("link", { name: en.admin.orders.title }).click()
+      await page.getByRole("navigation", { name: en.admin.nav.label }).getByRole("link", { name: en.admin.nav.allOrders }).click()
       await expect(page).toHaveURL(/\/admin\/orders$/)
       const row = page.locator("tbody tr").filter({ hasText: order.order_number })
       await expect(row).toContainText(shopper.fullName)

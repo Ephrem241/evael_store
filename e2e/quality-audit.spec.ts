@@ -81,6 +81,7 @@ const ROUTES: Route[] = [
   adminRoute((d) => `/admin/products/${d.productId}/edit`),
   adminRoute("/admin/categories"),
   adminRoute("/admin/orders"),
+  adminRoute("/admin/orders/delivered"),
   adminRoute((d) => `/admin/orders/${d.orderId}`),
   adminRoute("/admin/customers"),
   adminRoute("/admin/messages"),

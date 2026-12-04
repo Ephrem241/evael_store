@@ -108,7 +108,8 @@ test.describe("Admin shell", () => {
       await page.getByRole("button", { name: en.nav.openMenu }).click()
       const drawer = page.getByRole("dialog", { name: en.admin.nav.label })
       await expect(drawer).toBeVisible()
-      await drawer.getByRole("link", { name: en.admin.nav.orders }).click()
+      await drawer.getByRole("button", { name: en.admin.nav.orders }).click()
+      await drawer.getByRole("link", { name: en.admin.nav.allOrders }).click()
       await expect(page).toHaveURL(/\/admin\/orders$/)
       await expect(drawer).toBeHidden()
 

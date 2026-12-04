@@ -24,3 +24,46 @@ export const storeSettingsSchema = z.object({
 })
 
 export type StoreSettingsValues = z.infer<typeof storeSettingsSchema>
+
+export const storeOperationsSchema = z.object({
+  freeDeliveryThreshold: z
+    .string()
+    .trim()
+    .refine(
+      (value) => {
+        if (value === "") return true
+        const n = Number(value)
+        return Number.isFinite(n) && n > 0
+      },
+      { error: () => translate("admin.settings.invalidThreshold") }
+    ),
+  returnWindowDays: z
+    .string()
+    .trim()
+    .refine(
+      (value) => {
+        if (value === "") return true
+        const n = Number(value)
+        return Number.isInteger(n) && n >= 1 && n <= 365
+      },
+      { error: () => translate("admin.settings.invalidReturnDays") }
+    ),
+  deliveryFees: z.array(
+    z.object({
+      city: z.string().trim().min(1),
+      fee: z
+        .string()
+        .trim()
+        .refine(
+          (value) => {
+            if (value === "") return false
+            const n = Number(value)
+            return Number.isFinite(n) && n >= 0
+          },
+          { error: () => translate("admin.settings.invalidFee") }
+        ),
+    })
+  ),
+})
+
+export type StoreOperationsValues = z.infer<typeof storeOperationsSchema>
