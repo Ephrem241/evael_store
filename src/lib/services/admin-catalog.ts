@@ -262,16 +262,17 @@ export async function deleteProduct(id: string): Promise<Result> {
 }
 
 type QuickChanges = Partial<
-  Pick<Product, "is_active" | "is_featured" | "is_popular" | "is_flash_sale" | "stock" | "price" | "compare_at_price">
+  Pick<Product, "category_id" | "is_active" | "is_featured" | "is_popular" | "is_flash_sale" | "stock" | "price" | "compare_at_price">
 >
 
 async function setProductFlag(id: string, changes: QuickChanges): Promise<Result> {
   const { data, error } = await createClient().from("products").update(changes).eq("id", id).select("id")
-  if (error) return fail(error.code === "23514" ? translate("admin.errors.outOfRange") : translate("common.somethingWentWrong"))
+  if (error) return fail(describe(error, "product"))
   if (!data || data.length === 0) return fail(noPermission())
   return ok(undefined)
 }
 
+export const setProductCategory = (id: string, categoryId: string) => setProductFlag(id, { category_id: categoryId })
 export const setProductActive = (id: string, isActive: boolean) => setProductFlag(id, { is_active: isActive })
 export const setProductFeatured = (id: string, isFeatured: boolean) => setProductFlag(id, { is_featured: isFeatured })
 export const setProductPopular = (id: string, isPopular: boolean) => setProductFlag(id, { is_popular: isPopular })

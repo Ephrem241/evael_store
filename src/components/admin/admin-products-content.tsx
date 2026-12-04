@@ -12,6 +12,7 @@ import { useAdminCategories, useAdminProducts } from "@/lib/hooks/use-admin-data
 import {
   deleteProduct,
   setProductActive,
+  setProductCategory,
   setProductDiscount,
   setProductFeatured,
   setProductFlashSale,
@@ -23,9 +24,12 @@ import { hasSizes } from "@/lib/product-sizes"
 import { getCategoryIcon } from "@/components/product/category-icons"
 import { ImagePlaceholder } from "@/components/product/image-placeholder"
 import { formatPrice } from "@/lib/currency"
+import { ConfirmDeleteDialog } from "@/components/admin/confirm-delete-dialog"
 import { EmptyState } from "@/components/feedback/empty-state"
+import { CommitSelect } from "@/components/forms/commit-select"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Chip } from "@/components/ui/chip"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table"
@@ -100,6 +104,9 @@ function AdminProductsContent() {
   const t = useT()
   const { data: products, loading: productsLoading, reload } = useAdminProducts()
   const { data: categories, loading: categoriesLoading } = useAdminCategories()
+  const [selectedCategory, setSelectedCategory] = useState<string>("all")
+  const [pendingDelete, setPendingDelete] = useState<{ id: string; name: string } | null>(null)
+  const [deleting, setDeleting] = useState(false)
 
   if (productsLoading || categoriesLoading) return <TableSkeleton columns={10} />
 
@@ -124,9 +131,20 @@ function AdminProductsContent() {
     )
   }
 
+  const sortedCategories = [...categories].sort((a, b) => a.sort_order - b.sort_order)
+  const shown =
+    selectedCategory === "all" ? products : products.filter((product) => product.category_id === selectedCategory)
+
   async function handleToggleActive(id: string, next: boolean) {
     const result = await setProductActive(id, next)
     if (!result.success) toast.error(result.error)
+    reload()
+  }
+
+  async function handleCategoryChange(id: string, nextCategoryId: string) {
+    const result = await setProductCategory(id, nextCategoryId)
+    if (result.success) toast.success(t("admin.products.categoryUpdated"))
+    else toast.error(result.error)
     reload()
   }
 
@@ -159,69 +177,129 @@ function AdminProductsContent() {
     reload()
   }
 
-  async function handleDelete(id: string, name: string) {
-    const result = await deleteProduct(id)
+  async function confirmDelete() {
+    if (!pendingDelete) return
+    setDeleting(true)
+    const result = await deleteProduct(pendingDelete.id)
+    setDeleting(false)
     if (!result.success) {
       toast.error(result.error)
       return
     }
-    toast.success(t("admin.products.deleted", { name }))
+    toast.success(t("admin.products.deleted", { name: pendingDelete.name }))
+    setPendingDelete(null)
     reload()
   }
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-end">
-        <Button asChild>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div
+          role="group"
+          aria-label={t("admin.products.filterCategory")}
+          className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+        >
+          <Chip
+            type="button"
+            selected={selectedCategory === "all"}
+            aria-pressed={selectedCategory === "all"}
+            onClick={() => setSelectedCategory("all")}
+          >
+            {t("admin.products.allCategories")} ({products.length})
+          </Chip>
+          {sortedCategories.map((category) => {
+            const count = products.filter((p) => p.category_id === category.id).length
+            return (
+              <Chip
+                key={category.id}
+                type="button"
+                selected={selectedCategory === category.id}
+                aria-pressed={selectedCategory === category.id}
+                onClick={() => setSelectedCategory(category.id)}
+              >
+                {nameOf(category, t.locale)} ({count})
+              </Chip>
+            )
+          })}
+        </div>
+        <Button asChild className="shrink-0 self-end sm:self-auto">
           <Link href="/admin/products/new">{t("admin.products.add")}</Link>
         </Button>
       </div>
 
-      {/* Phones: a card per product, so the switches (Flash sale among them) are
-          in reach without scrolling a ten-column table sideways. */}
-      <ul className="space-y-3 md:hidden">
-        {products.map((product) => {
-          const category = categories.find((c) => c.id === product.category_id)
-          const productName = nameOf(product, t.locale)
-          const percent = discountPercent(product.price, product.compare_at_price)
-          const soldOut = product.stock <= 0
-          return (
-            <li key={product.id} className="space-y-3 rounded-card border border-border bg-card p-3">
-              <div className="flex items-center gap-3">
-                <div className="relative size-12 shrink-0">
-                  <ImagePlaceholder
-                    seed={product.id}
-                    icon={getCategoryIcon(category?.slug ?? "")}
-                    label={productName}
-                    decorative
-                    imageUrl={product.image_url}
-                    sizes="48px"
-                    className={soldOut ? "grayscale" : undefined}
-                  />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium">{productName}</p>
-                  <p className="text-sm">
-                    {formatPrice(product.price, t)}
-                    {percent > 0 && (
-                      <span className="ml-2 text-xs text-muted-text line-through">{formatPrice(product.compare_at_price!, t)}</span>
-                    )}
-                  </p>
-                </div>
-                <Button variant="ghost" size="icon-sm" aria-label={t("admin.products.edit")} asChild>
-                  <Link href={`/admin/products/${product.id}/edit`}>
-                    <Pencil className="size-4" />
-                  </Link>
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={t("admin.products.delete")}
-                  onClick={() => handleDelete(product.id, productName)}
-                >
-                  <Trash2 className="size-4" />
-                </Button>
-              </div>
+      {shown.length === 0 ? (
+        <EmptyState
+          icon={PackageX}
+          title={t("admin.products.emptyCategory")}
+          action={
+            <Button variant="outline" onClick={() => setSelectedCategory("all")}>
+              {t("admin.products.showAll")}
+            </Button>
+          }
+        />
+      ) : (
+        <>
+          {/* Phones: a card per product, so the switches (Flash sale among them) are
+              in reach without scrolling a ten-column table sideways. */}
+          <ul className="space-y-3 md:hidden">
+            {shown.map((product) => {
+              const category = sortedCategories.find((c) => c.id === product.category_id)
+              const productName = nameOf(product, t.locale)
+              const percent = discountPercent(product.price, product.compare_at_price)
+              const soldOut = product.stock <= 0
+              return (
+                <li key={product.id} className="space-y-3 rounded-card border border-border bg-card p-3">
+                  <div className="flex items-center gap-3">
+                    <div className="relative size-12 shrink-0">
+                      <ImagePlaceholder
+                        seed={product.id}
+                        icon={getCategoryIcon(category?.slug ?? "")}
+                        label={productName}
+                        decorative
+                        imageUrl={product.image_url}
+                        sizes="48px"
+                        className={soldOut ? "grayscale" : undefined}
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-medium">{productName}</p>
+                      <p className="text-sm">
+                        {formatPrice(product.price, t)}
+                        {percent > 0 && (
+                          <span className="ml-2 text-xs text-muted-text line-through">{formatPrice(product.compare_at_price!, t)}</span>
+                        )}
+                      </p>
+                    </div>
+                    <Button variant="ghost" size="icon-sm" aria-label={t("admin.products.edit")} asChild>
+                      <Link href={`/admin/products/${product.id}/edit`}>
+                        <Pencil className="size-4" />
+                      </Link>
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={t("admin.products.delete")}
+                      onClick={() => setPendingDelete({ id: product.id, name: productName })}
+                    >
+                      <Trash2 className="size-4" />
+                    </Button>
+                  </div>
+
+                  <div className="flex items-center gap-2 text-sm">
+                    <span className="text-muted-text">{t("admin.products.columns.category")}</span>
+                    <CommitSelect
+                      value={product.category_id}
+                      onCommit={(next) => handleCategoryChange(product.id, next)}
+                      aria-label={t("admin.products.categoryFor", { name: productName })}
+                      className="h-9 min-w-0 flex-1 rounded-lg border border-input bg-transparent px-2 text-sm text-charcoal outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                    >
+                      {sortedCategories.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {nameOf(c, t.locale)}
+                        </option>
+                      ))}
+                    </CommitSelect>
+                  </div>
 
               <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
                 <div className="flex items-center gap-2">
@@ -306,8 +384,8 @@ function AdminProductsContent() {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {products.map((product) => {
-            const category = categories.find((c) => c.id === product.category_id)
+          {shown.map((product) => {
+            const category = sortedCategories.find((c) => c.id === product.category_id)
             const productName = nameOf(product, t.locale)
             const percent = discountPercent(product.price, product.compare_at_price)
             const soldOut = product.stock <= 0
@@ -335,7 +413,20 @@ function AdminProductsContent() {
                   </div>
                 </TableCell>
                 <TableCell className="whitespace-nowrap">{product.sku}</TableCell>
-                <TableCell className="whitespace-nowrap">{category ? nameOf(category, t.locale) : "—"}</TableCell>
+                <TableCell className="whitespace-nowrap">
+                  <CommitSelect
+                    value={product.category_id}
+                    onCommit={(next) => handleCategoryChange(product.id, next)}
+                    aria-label={t("admin.products.categoryFor", { name: productName })}
+                    className="h-8 max-w-40 rounded-lg border border-input bg-transparent px-2 text-xs text-charcoal outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                  >
+                    {sortedCategories.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {nameOf(c, t.locale)}
+                      </option>
+                    ))}
+                  </CommitSelect>
+                </TableCell>
                 <TableCell className="whitespace-nowrap">
                   <div>{formatPrice(product.price, t)}</div>
                   {percent > 0 && (
@@ -420,7 +511,7 @@ function AdminProductsContent() {
                       variant="ghost"
                       size="icon-sm"
                       aria-label={t("admin.products.delete")}
-                      onClick={() => handleDelete(product.id, productName)}
+                      onClick={() => setPendingDelete({ id: product.id, name: productName })}
                     >
                       <Trash2 className="size-4" />
                     </Button>
@@ -432,6 +523,19 @@ function AdminProductsContent() {
         </TableBody>
       </Table>
       </div>
+        </>
+      )}
+
+      <ConfirmDeleteDialog
+        open={pendingDelete !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingDelete(null)
+        }}
+        title={t("admin.products.deleteTitle")}
+        description={pendingDelete ? t("admin.products.deleteText", { name: pendingDelete.name }) : ""}
+        deleting={deleting}
+        onConfirm={confirmDelete}
+      />
     </div>
   )
 }

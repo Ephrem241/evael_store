@@ -62,6 +62,7 @@ export const home = {
     // {percent} is the biggest discount currently on sale.
     badge: "{percent}% OFF",
     badgeLabel: "{percent}% OFF: show today's deal",
+    showBanner: "Show banner {index} of {total}",
   },
   // Also introduces /deals and /shop?sale=1.
   flashTitle: "Flash Deals",

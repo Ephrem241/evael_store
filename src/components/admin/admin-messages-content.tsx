@@ -3,13 +3,17 @@
 import { CardListSkeleton } from "@/components/feedback/skeletons"
 import Link from "next/link"
 import { useState } from "react"
-import { CornerUpLeft, Mail } from "lucide-react"
+import { toast } from "sonner"
+import { CornerUpLeft, Mail, Trash2 } from "lucide-react"
 import { cn } from "cn"
 
 import { useT } from "@/lib/i18n/provider"
 import { useContactMessages } from "@/lib/hooks/use-admin-data"
+import { deleteMessage, type ContactMessage } from "@/lib/services/admin-messages"
 import { formatOrderDate } from "@/lib/date"
+import { ConfirmDeleteDialog } from "@/components/admin/confirm-delete-dialog"
 import { EmptyState } from "@/components/feedback/empty-state"
+import { Button } from "@/components/ui/button"
 
 type Filter = "all" | "unread"
 
@@ -17,8 +21,10 @@ type Filter = "all" | "unread"
 // message, which marks it read.
 function AdminMessagesContent() {
   const t = useT()
-  const { data: messages, loading } = useContactMessages()
+  const { data: messages, loading, reload } = useContactMessages()
   const [filter, setFilter] = useState<Filter>("all")
+  const [pendingDelete, setPendingDelete] = useState<ContactMessage | null>(null)
+  const [deleting, setDeleting] = useState(false)
 
   if (loading) return <CardListSkeleton />
 
@@ -32,6 +38,20 @@ function AdminMessagesContent() {
 
   const unreadCount = messages.filter((m) => !m.readAt).length
   const shown = filter === "unread" ? messages.filter((m) => !m.readAt) : messages
+
+  async function handleConfirmDelete() {
+    if (!pendingDelete) return
+    setDeleting(true)
+    const result = await deleteMessage(pendingDelete.id)
+    setDeleting(false)
+    if (!result.success) {
+      toast.error(result.error)
+      return
+    }
+    setPendingDelete(null)
+    toast.success(t("admin.messages.deleted"))
+    reload()
+  }
 
   return (
     <div className="space-y-4">
@@ -62,10 +82,10 @@ function AdminMessagesContent() {
           {shown.map((message) => {
             const unread = !message.readAt
             return (
-              <li key={message.id}>
+              <li key={message.id} className="flex items-start gap-2 pr-2 transition-colors hover:bg-subtle/70">
                 <Link
                   href={`/admin/messages/${message.id}`}
-                  className="flex gap-3 p-4 outline-none transition-colors hover:bg-subtle/70 focus-visible:bg-subtle focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50"
+                  className="flex min-w-0 flex-1 gap-3 p-4 outline-none focus-visible:bg-subtle focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50"
                 >
                   <span
                     aria-hidden
@@ -93,11 +113,32 @@ function AdminMessagesContent() {
                     )}
                   </span>
                 </Link>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  className="mt-3 shrink-0"
+                  aria-label={t("admin.messages.deleteFor", { name: message.name })}
+                  onClick={() => setPendingDelete(message)}
+                >
+                  <Trash2 className="size-4" />
+                </Button>
               </li>
             )
           })}
         </ul>
       )}
+
+      <ConfirmDeleteDialog
+        open={pendingDelete !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingDelete(null)
+        }}
+        title={t("admin.messages.deleteTitle")}
+        description={pendingDelete ? t("admin.messages.deleteText", { name: pendingDelete.name }) : ""}
+        deleting={deleting}
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   )
 }

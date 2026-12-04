@@ -158,4 +158,22 @@ describe("homepage settings <-> stored sections", () => {
       if (key.endsWith("_am")) expect(value, key).not.toBe("")
     }
   })
+
+  it("round-trips popup banner images and omits the key when empty", () => {
+    const withBanners = {
+      ...DEFAULT_HOMEPAGE_SETTINGS,
+      promoImages: ["https://example.com/banner-1.webp", "https://example.com/banner-2.webp"],
+    }
+    expect(settingsFromSections(sectionsFromSettings(withBanners)).promoImages).toEqual(withBanners.promoImages)
+
+    const emptyPromo = sectionsFromSettings(DEFAULT_HOMEPAGE_SETTINGS).find((r) => r.section_key === "promo")!
+    expect(emptyPromo.content).not.toHaveProperty("images")
+  })
+
+  it("reads a single legacy image_url on promo into promoImages", () => {
+    const settings = settingsFromSections([
+      { section_key: "promo", content: { image_url: "https://example.com/legacy.webp" } },
+    ])
+    expect(settings.promoImages).toEqual(["https://example.com/legacy.webp"])
+  })
 })

@@ -110,6 +110,11 @@ screen reader.
 ## What an admin controls
 
 - **Products, categories, orders, customers** — Admin → the matching page.
+  Products can be filtered and re-assigned to a category right in the catalog
+  list, or deleted with confirmation from the list or product form. Orders can
+  be filtered by status, opened in the dedicated **Delivered** list
+  (`/admin/orders/delivered`), or deleted (deleting an open order returns its
+  stock).
 - **Dashboard** — Admin → Dashboard: revenue, orders and average order value
   for the last 7, 30 or 90 days (each compared with the same number of days
   before, cancelled orders left out), active products in stock, a daily sales
@@ -125,14 +130,16 @@ screen reader.
   the shop's Telegram bot (order number, customer, phone, address, items,
   total and a link to the order in the admin) to the chat in
   `TELEGRAM_CHAT_ID`. See [Telegram order alerts](#7-telegram-order-alerts).
-- **Homepage copy** — Admin → Homepage: the hero and the "Special Deals"
-  promotion (the popup a few seconds into a visit), each in English and
-  Amharic. In the deals headline or subtext, write `{maxDiscount}` and the
-  storefront replaces it with the biggest discount among products actually on
-  sale ("Up to 23% Off"). The promotion and the "Big Savings" banner disappear
-  while nothing is on sale. In the hero headline, put the punchline on its own
-  last line ("Modern Shopping.⏎Made for Ethiopia."): the storefront draws that
-  line in gold.
+- **Homepage copy & popup banners** — Admin → Homepage: the hero and the
+  "Special Deals" promotion (the popup a few seconds into a visit), each in
+  English and Amharic, plus up to 5 custom banner images for the discount popup
+  (stored in the `banners` bucket; leave empty to use the default photo). In
+  the deals headline or subtext, write `{maxDiscount}` and the storefront
+  replaces it with the biggest discount among products actually on sale ("Up to
+  23% Off"). The promotion and the "Big Savings" banner disappear while nothing
+  is on sale. In the hero headline, put the punchline on its own last line
+  ("Modern Shopping.⏎Made for Ethiopia."): the storefront draws that line in
+  gold.
 - **Homepage sections** — "Trending Products" lists the products marked
   *featured*; "Flash Deals" and the Deals page every product whose
   compare-at price is above its price; "New Arrivals" the newest products.
@@ -221,7 +228,7 @@ The site is built for Vercel + Supabase. Do these in order; each step says where
 
 ### 1. Supabase project
 
-1. **Database.** Apply `supabase/migrations/0001` … `0031` in order (or
+1. **Database.** Apply `supabase/migrations/0001` … `0032` in order (or
    `supabase/combined-migration.sql`, which holds `0001` … `0017`, then the
    later files one by one). `0017` is the production hardening from the
    advisors' report (see [Security](#security)); `0024` and `0025` are the

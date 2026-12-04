@@ -2,18 +2,20 @@
 
 import { OrderDetailSkeleton } from "@/components/feedback/skeletons"
 import Link from "next/link"
-import { useEffect } from "react"
+import { useRouter } from "next/navigation"
+import { useEffect, useState } from "react"
 import { toast } from "sonner"
-import { PackageX } from "lucide-react"
+import { PackageX, Trash2 } from "lucide-react"
 
 import { useT } from "@/lib/i18n/provider"
 import type { OrderStatus as Status } from "@/lib/types/orders"
 import { useOrder } from "@/lib/hooks/use-orders"
 import { useProfiles } from "@/lib/hooks/use-admin-data"
-import { updateOrderStatus } from "@/lib/services/orders"
+import { deleteOrder, updateOrderStatus } from "@/lib/services/orders"
 import { useOrderAlertsStore } from "@/lib/store/order-alerts"
 import { statusMenuOptions } from "@/lib/order-status"
 import { formatOrderDateTime } from "@/lib/date"
+import { ConfirmDeleteDialog } from "@/components/admin/confirm-delete-dialog"
 import { OrderStatus } from "@/components/order/order-status"
 import { OrderItemsSection } from "@/components/order/order-items-section"
 import { OrderDeliveryAddressSection } from "@/components/order/order-delivery-address-section"
@@ -32,9 +34,12 @@ import { Button } from "@/components/ui/button"
 // only authorization this route needs.
 function AdminOrderDetailContent({ orderId }: { orderId: string }) {
   const t = useT()
+  const router = useRouter()
   const { data: order, loading: orderLoading, reload } = useOrder(orderId)
   const { data: profiles, loading: profilesLoading } = useProfiles()
   const markSeen = useOrderAlertsStore((s) => s.markSeen)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const [deleting, setDeleting] = useState(false)
 
   // Opening an order means the admin has seen it: it stops counting as new.
   const orderFound = Boolean(order)
@@ -68,6 +73,20 @@ function AdminOrderDetailContent({ orderId }: { orderId: string }) {
     reload()
   }
 
+  async function handleDelete() {
+    if (!order) return
+    setDeleting(true)
+    const result = await deleteOrder(orderId)
+    setDeleting(false)
+    if (!result.success) {
+      toast.error(result.error)
+      return
+    }
+    setConfirmDelete(false)
+    toast.success(t("admin.orders.deleted", { number: order.order_number }))
+    router.push("/admin/orders")
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -77,7 +96,7 @@ function AdminOrderDetailContent({ orderId }: { orderId: string }) {
             {t("order.placed", { date: formatOrderDateTime(order.created_at, t.locale) })}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <OrderStatus status={order.status} tone="admin" />
           <CommitSelect
             value={order.status}
@@ -92,6 +111,10 @@ function AdminOrderDetailContent({ orderId }: { orderId: string }) {
               </option>
             ))}
           </CommitSelect>
+          <Button type="button" variant="outline" size="sm" onClick={() => setConfirmDelete(true)}>
+            <Trash2 aria-hidden className="size-4" />
+            {t("admin.orders.delete")}
+          </Button>
         </div>
       </div>
 
@@ -122,6 +145,15 @@ function AdminOrderDetailContent({ orderId }: { orderId: string }) {
           <OrderTimeline history={order.status_history} />
         </div>
       </div>
+
+      <ConfirmDeleteDialog
+        open={confirmDelete}
+        onOpenChange={setConfirmDelete}
+        title={t("admin.orders.deleteTitle")}
+        description={t("admin.orders.deleteText", { number: order.order_number })}
+        deleting={deleting}
+        onConfirm={handleDelete}
+      />
     </div>
   )
 }

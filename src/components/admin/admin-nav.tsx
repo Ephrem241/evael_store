@@ -37,7 +37,8 @@ interface NavGroupEntry {
   id: string
   label: MessageKey
   icon: LucideIcon
-  items: { href: string; label: MessageKey; matches?: Matcher }[]
+  counter?: Counter
+  items: { href: string; label: MessageKey; counter?: Counter; matches?: Matcher }[]
 }
 
 // The admin menu, in the spec's order (section 4.1). Only pages that exist
@@ -61,7 +62,22 @@ const ADMIN_NAV: (NavLinkEntry | NavGroupEntry)[] = [
       { href: "/admin/categories", label: "admin.nav.categories" },
     ],
   },
-  { kind: "link", href: "/admin/orders", label: "admin.nav.orders", icon: ShoppingCart, counter: "orders" },
+  {
+    kind: "group",
+    id: "orders",
+    label: "admin.nav.orders",
+    icon: ShoppingCart,
+    counter: "orders",
+    items: [
+      {
+        href: "/admin/orders",
+        label: "admin.nav.allOrders",
+        counter: "orders",
+        matches: (p) => p === "/admin/orders" || /^\/admin\/orders\/(?!delivered$)[^/]+$/.test(p),
+      },
+      { href: "/admin/orders/delivered", label: "admin.nav.deliveredOrders" },
+    ],
+  },
   { kind: "link", href: "/admin/sales", label: "admin.nav.sales", icon: BadgePercent },
   { kind: "link", href: "/admin/customers", label: "admin.nav.customers", icon: Users },
   { kind: "link", href: "/admin/messages", label: "admin.nav.messages", icon: Mail, counter: "messages" },
@@ -241,6 +257,7 @@ function FullEntry({ entry, counts, openGroups, onGroupOpenChange }: AdminNavPro
 
   const holdsActive = entry.items.some((item) => isActive(pathname, item))
   const open = openGroups[entry.id] ?? holdsActive
+  const groupCount = entry.counter ? counts[entry.counter] : 0
   const buttonId = `${id}-button`
   const listId = `${id}-list`
 
@@ -266,7 +283,17 @@ function FullEntry({ entry, counts, openGroups, onGroupOpenChange }: AdminNavPro
       >
         <RowIcon icon={entry.icon} filled={holdsActive} />
         {t(entry.label)}
-        <ChevronDown aria-hidden className={cn("ml-auto size-4 shrink-0 opacity-80 transition-transform", open && "rotate-180")} />
+        {entry.counter && groupCount > 0 && !open && (
+          <CountPill count={groupCount} label={countLabel(t, entry.counter, groupCount)} />
+        )}
+        <ChevronDown
+          aria-hidden
+          className={cn(
+            "size-4 shrink-0 opacity-80 transition-transform",
+            !(entry.counter && groupCount > 0 && !open) && "ml-auto",
+            open && "rotate-180"
+          )}
+        />
       </button>
       {/* Indented 44px, with a thin guide line under the group's icon. */}
       <ul
@@ -276,6 +303,7 @@ function FullEntry({ entry, counts, openGroups, onGroupOpenChange }: AdminNavPro
       >
         {entry.items.map((item) => {
           const active = isActive(pathname, item)
+          const itemCount = item.counter ? counts[item.counter] : 0
           return (
             <li key={item.href}>
               <Link
@@ -289,12 +317,15 @@ function FullEntry({ entry, counts, openGroups, onGroupOpenChange }: AdminNavPro
                   }
                 }}
                 className={cn(
-                  "flex h-9 items-center rounded-lg px-3 text-[13px] text-sidebar-foreground/75 transition-colors hover:bg-sidebar-accent/60 hover:text-sidebar-foreground max-md:h-11",
+                  "flex h-9 items-center gap-2 rounded-lg px-3 text-[13px] text-sidebar-foreground/75 transition-colors hover:bg-sidebar-accent/60 hover:text-sidebar-foreground max-md:h-11",
                   focusRing,
                   active && "bg-sidebar-accent font-semibold text-sidebar-accent-foreground hover:bg-sidebar-accent"
                 )}
               >
                 {t(item.label)}
+                {item.counter && itemCount > 0 && (
+                  <CountPill count={itemCount} label={countLabel(t, item.counter, itemCount)} />
+                )}
               </Link>
             </li>
           )
@@ -349,6 +380,7 @@ function RailEntry({ entry, counts }: { entry: NavLinkEntry | NavGroupEntry; cou
   }
 
   const holdsActive = entry.items.some((item) => isActive(pathname, item))
+  const groupCount = entry.counter ? counts[entry.counter] : 0
   return (
     <DropdownMenu>
       <Tooltip>
@@ -357,10 +389,18 @@ function RailEntry({ entry, counts }: { entry: NavLinkEntry | NavGroupEntry; cou
             <button
               type="button"
               data-nav-row
-              aria-label={label}
+              aria-label={entry.counter && groupCount > 0 ? `${label} (${countLabel(t, entry.counter, groupCount)})` : label}
               className={cn(railClass, holdsActive && "bg-sidebar-accent hover:bg-sidebar-accent")}
             >
               <RowIcon icon={entry.icon} filled={holdsActive} />
+              {groupCount > 0 && (
+                <span
+                  aria-hidden
+                  className="absolute -top-1 -right-1 min-w-4.5 rounded-full bg-sidebar-primary px-1 text-center text-[10px] leading-4.5 font-bold text-sidebar-primary-foreground"
+                >
+                  {groupCount > 99 ? "99+" : groupCount}
+                </span>
+              )}
             </button>
           </DropdownMenuTrigger>
         </TooltipTrigger>
@@ -370,10 +410,16 @@ function RailEntry({ entry, counts }: { entry: NavLinkEntry | NavGroupEntry; cou
         <DropdownMenuLabel>{label}</DropdownMenuLabel>
         {entry.items.map((item) => {
           const active = isActive(pathname, item)
+          const itemCount = item.counter ? counts[item.counter] : 0
           return (
             <DropdownMenuItem key={item.href} asChild className={cn(active && "font-semibold text-brand-ink")}>
-              <Link href={item.href} aria-current={active ? "page" : undefined}>
-                {t(item.label)}
+              <Link href={item.href} aria-current={active ? "page" : undefined} className="flex items-center justify-between gap-2">
+                <span>{t(item.label)}</span>
+                {item.counter && itemCount > 0 && (
+                  <span className="rounded-full bg-brand-soft px-1.5 py-0.5 text-[11px] font-bold text-brand-ink tabular-nums">
+                    {itemCount > 99 ? "99+" : itemCount}
+                  </span>
+                )}
               </Link>
             </DropdownMenuItem>
           )

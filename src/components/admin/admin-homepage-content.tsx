@@ -2,13 +2,14 @@
 
 import { FormSkeleton } from "@/components/feedback/skeletons"
 import { useMemo } from "react"
-import { useForm } from "react-hook-form"
+import { Controller, useForm } from "react-hook-form"
 import { toast } from "sonner"
 
 import { useT } from "@/lib/i18n/provider"
 import { useHomepageSettings } from "@/lib/hooks/use-admin-data"
 import { updateHomepageSettings } from "@/lib/services/admin-homepage"
 import type { HomepageSettings } from "@/lib/services/homepage"
+import { BannerImagesField } from "@/components/admin/banner-images-field"
 import { FormField } from "@/components/forms/form-field"
 import { Button } from "@/components/ui/button"
 
@@ -42,6 +43,7 @@ function AdminHomepageContent() {
   )
   const {
     register,
+    control,
     handleSubmit,
     formState: { isSubmitting },
   } = useForm<HomepageSettings>({ values: formValues })
@@ -132,6 +134,19 @@ function AdminHomepageContent() {
               part,
             ])}
         </p>
+        <div className="border-t border-border pt-4">
+          <Controller
+            name="promoImages"
+            control={control}
+            render={({ field }) => (
+              <BannerImagesField
+                id="promoImages"
+                value={field.value ?? []}
+                onChange={field.onChange}
+              />
+            )}
+          />
+        </div>
       </section>
 
       <Button type="submit" disabled={isSubmitting}>

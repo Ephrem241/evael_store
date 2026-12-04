@@ -95,3 +95,16 @@ export async function updateOrderStatus(
   requestEmailDispatch()
   return { success: true, order: toOrderRecord(data[0] as OrderRow) }
 }
+
+export type DeleteOrderResult = { success: true } | { success: false; error: string }
+
+// Admin-only (RLS: orders_admin_delete, migration 0032). Open orders restore
+// their stock in a BEFORE DELETE trigger before order_items cascades.
+export async function deleteOrder(orderId: string): Promise<DeleteOrderResult> {
+  const { data, error } = await createClient().from("orders").delete().eq("id", orderId).select("id")
+  if (error) return { success: false, error: translateDbError(error.message) }
+  if (!data || data.length === 0) {
+    return { success: false, error: translate("order.errors.notFoundOrDenied") }
+  }
+  return { success: true }
+}

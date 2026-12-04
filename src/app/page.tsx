@@ -94,6 +94,7 @@ export default async function Home() {
           subtext={dealSettings.promoSubtext}
           ctaLabel={dealSettings.promoCtaLabel}
           ctaHref={dealSettings.promoCtaHref}
+          images={dealSettings.promoImages}
           percent={deals.maxDiscountPercent}
           {...dealsCountdown(dealSettings)}
         />

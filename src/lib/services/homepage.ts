@@ -3,13 +3,11 @@ import type { Locale } from "@/lib/i18n/config"
 
 // Homepage content (spec Section 33): one hero + one promo banner, stored as
 // two keyed rows in `homepage_sections` (a deliberate match for Phase 11's
-// "exactly one hero, one promo slot" design — not a general CMS). Text and
-// links only; no image field, since banner image upload was explicitly not
-// built (no UI consumes the `banners` bucket yet).
+// "exactly one hero, one promo slot" design — not a general CMS).
 //
 // Every visible text exists in English (`headline`) and Amharic
-// (`headline_am`) inside the row's JSON; links are shared. A missing Amharic
-// value falls back to the English one, field by field.
+// (`headline_am`) inside the row's JSON; links and banner images are shared.
+// A missing Amharic value falls back to the English one, field by field.
 
 export interface HomepageSettings {
   heroHeadline: string
@@ -37,6 +35,11 @@ export interface HomepageSettings {
    * counts down to the end of the day in Addis Ababa ("Today's Special Deals").
    */
   promoEndsAt: string
+  /**
+   * Custom banner image URLs for the discount popup (stored in the `banners`
+   * bucket). Empty means the popup falls back to the default store photo.
+   */
+  promoImages: string[]
 }
 
 // Only used if the rows are missing entirely (never on a properly migrated
@@ -68,11 +71,28 @@ export const DEFAULT_HOMEPAGE_SETTINGS: HomepageSettings = {
   promoCtaLabelAm: "ቅናሾችን ይግዙ",
   promoCtaHref: "/deals",
   promoEndsAt: "",
+  promoImages: [],
 }
+
+export type HomepageContentValue = string | string[] | undefined
 
 export interface HomepageSectionRow {
   section_key: "hero" | "promo"
-  content: Record<string, string | undefined>
+  content: Record<string, HomepageContentValue>
+}
+
+function readString(value: HomepageContentValue, fallback: string): string {
+  return typeof value === "string" ? value : fallback
+}
+
+function readImages(promo: Record<string, HomepageContentValue>): string[] {
+  if (Array.isArray(promo.images)) {
+    return promo.images.filter((url): url is string => typeof url === "string" && url.trim() !== "")
+  }
+  if (typeof promo.image_url === "string" && promo.image_url.trim() !== "") {
+    return [promo.image_url.trim()]
+  }
+  return []
 }
 
 export function settingsFromSections(rows: HomepageSectionRow[]): HomepageSettings {
@@ -81,26 +101,27 @@ export function settingsFromSections(rows: HomepageSectionRow[]): HomepageSettin
   const d = DEFAULT_HOMEPAGE_SETTINGS
 
   return {
-    heroHeadline: hero.headline ?? d.heroHeadline,
-    heroHeadlineAm: hero.headline_am ?? "",
-    heroSubtext: hero.subtext ?? d.heroSubtext,
-    heroSubtextAm: hero.subtext_am ?? "",
-    heroCtaLabel: hero.cta_label ?? d.heroCtaLabel,
-    heroCtaLabelAm: hero.cta_label_am ?? "",
-    heroCtaHref: hero.cta_href ?? d.heroCtaHref,
-    heroSecondaryCtaLabel: hero.secondary_cta_label ?? d.heroSecondaryCtaLabel,
-    heroSecondaryCtaLabelAm: hero.secondary_cta_label_am ?? "",
-    heroSecondaryCtaHref: hero.secondary_cta_href ?? d.heroSecondaryCtaHref,
-    promoEyebrow: promo.eyebrow ?? d.promoEyebrow,
-    promoEyebrowAm: promo.eyebrow_am ?? "",
-    promoHeadline: promo.headline ?? d.promoHeadline,
-    promoHeadlineAm: promo.headline_am ?? "",
-    promoSubtext: promo.subtext ?? d.promoSubtext,
-    promoSubtextAm: promo.subtext_am ?? "",
-    promoCtaLabel: promo.cta_label ?? d.promoCtaLabel,
-    promoCtaLabelAm: promo.cta_label_am ?? "",
-    promoCtaHref: promo.cta_href ?? d.promoCtaHref,
-    promoEndsAt: promo.ends_at ?? "",
+    heroHeadline: readString(hero.headline, d.heroHeadline),
+    heroHeadlineAm: readString(hero.headline_am, ""),
+    heroSubtext: readString(hero.subtext, d.heroSubtext),
+    heroSubtextAm: readString(hero.subtext_am, ""),
+    heroCtaLabel: readString(hero.cta_label, d.heroCtaLabel),
+    heroCtaLabelAm: readString(hero.cta_label_am, ""),
+    heroCtaHref: readString(hero.cta_href, d.heroCtaHref),
+    heroSecondaryCtaLabel: readString(hero.secondary_cta_label, d.heroSecondaryCtaLabel),
+    heroSecondaryCtaLabelAm: readString(hero.secondary_cta_label_am, ""),
+    heroSecondaryCtaHref: readString(hero.secondary_cta_href, d.heroSecondaryCtaHref),
+    promoEyebrow: readString(promo.eyebrow, d.promoEyebrow),
+    promoEyebrowAm: readString(promo.eyebrow_am, ""),
+    promoHeadline: readString(promo.headline, d.promoHeadline),
+    promoHeadlineAm: readString(promo.headline_am, ""),
+    promoSubtext: readString(promo.subtext, d.promoSubtext),
+    promoSubtextAm: readString(promo.subtext_am, ""),
+    promoCtaLabel: readString(promo.cta_label, d.promoCtaLabel),
+    promoCtaLabelAm: readString(promo.cta_label_am, ""),
+    promoCtaHref: readString(promo.cta_href, d.promoCtaHref),
+    promoEndsAt: readString(promo.ends_at, ""),
+    promoImages: readImages(promo),
   }
 }
 
@@ -108,13 +129,18 @@ export function settingsFromSections(rows: HomepageSectionRow[]): HomepageSettin
 // one representation of "not translated" (the storefront treats both the same,
 // but a stray empty string would also block a later data migration from
 // filling the value in).
-function withoutEmpty(content: Record<string, string>): Record<string, string> {
+function withoutEmpty(content: Record<string, HomepageContentValue>): Record<string, HomepageContentValue> {
   return Object.fromEntries(
-    Object.entries(content).filter(([key, value]) => !((key.endsWith("_am") || key === "ends_at") && value === ""))
+    Object.entries(content).filter(([key, value]) => {
+      if (value === undefined) return false
+      if (Array.isArray(value)) return value.length > 0
+      return !((key.endsWith("_am") || key === "ends_at") && value === "")
+    })
   )
 }
 
 export function sectionsFromSettings(s: HomepageSettings): HomepageSectionRow[] {
+  const images = s.promoImages.map((url) => url.trim()).filter(Boolean)
   return [
     {
       section_key: "hero",
@@ -144,6 +170,7 @@ export function sectionsFromSettings(s: HomepageSettings): HomepageSectionRow[] 
         cta_label_am: s.promoCtaLabelAm,
         cta_href: s.promoCtaHref,
         ends_at: s.promoEndsAt,
+        images,
       }),
     },
   ]

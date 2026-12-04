@@ -47,6 +47,7 @@ export const home: Dictionary["home"] = {
     endedText: "አዳዲስ ቅናሾች በየጊዜው ይጨመራሉ። በቅርቡ ይመለሱ።",
     badge: "{percent}% ቅናሽ",
     badgeLabel: "{percent}% ቅናሽ፦ የዛሬውን ቅናሽ ይመልከቱ",
+    showBanner: "ባነር {index} ከ{total} አሳይ",
   },
   flashTitle: "ፈጣን ቅናሾች",
   flashSubtitle: "ለአጭር ጊዜ የሚቆዩ ዋጋዎች። እንዳያመልጥዎ።",

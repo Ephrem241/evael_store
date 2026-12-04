@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react"
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import Image, { getImageProps } from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -39,23 +39,32 @@ import { countdownParts, useDealCountdown } from "@/components/home/deals-countd
 // send whatever promotion is current now (today's deals, or none).
 
 const EASE_OUT = [0.22, 1, 0.36, 1] as const
+const BANNER_INTERVAL_MS = 4500
 
-// The existing Special Deals photograph (also the phone carousel's deals slide).
-const PHOTO = {
-  src: "/images/home/deals-kitchen.jpg",
-  sizes: "(min-width: 640px) 456px, calc(100vw - 48px)",
+// The existing Special Deals photograph (fallback when no custom banners are uploaded).
+const DEFAULT_PHOTO_SRC = "/images/home/deals-kitchen.jpg"
+const PHOTO_SIZES = "(min-width: 640px) 456px, calc(100vw - 48px)"
+
+function isRemoteUrl(src: string): boolean {
+  return src.startsWith("http://") || src.startsWith("https://")
 }
 
 // The photo only renders once the popup opens, so it would still be loading
 // as the card appears. Fetch it a little before then (by the time the page's
 // own images are done), with the same srcset the <Image> will ask for, so the
 // browser picks the same file and it is in the cache.
-function warmPhoto() {
-  const { props } = getImageProps({ ...PHOTO, alt: "", fill: true })
-  const img = new window.Image()
-  if (props.sizes) img.sizes = props.sizes
-  if (props.srcSet) img.srcset = props.srcSet
-  img.src = props.src
+function warmPhotos(srcs: string[]) {
+  for (const src of srcs) {
+    const img = new window.Image()
+    if (isRemoteUrl(src)) {
+      img.src = src
+    } else {
+      const { props } = getImageProps({ src, sizes: PHOTO_SIZES, alt: "", fill: true })
+      if (props.sizes) img.sizes = props.sizes
+      if (props.srcSet) img.srcset = props.srcSet
+      img.src = props.src
+    }
+  }
 }
 
 interface DealPopupProps {
@@ -64,6 +73,8 @@ interface DealPopupProps {
   subtext: string
   ctaLabel: string
   ctaHref: string
+  /** Admin-uploaded banner images; empty falls back to the default store photo. */
+  images?: string[]
   /** The biggest discount currently on sale, for the floating button. */
   percent: number
   endsAt: string
@@ -91,6 +102,7 @@ function DealPopup({
   subtext,
   ctaLabel,
   ctaHref,
+  images,
   percent,
   endsAt,
   initialRemainingMs,
@@ -100,8 +112,13 @@ function DealPopup({
   const router = useRouter()
   const remaining = useDealCountdown(endsAt, initialRemainingMs, rolling)
   const active = remaining > 0
+  const hasCustomBanners = Boolean(images && images.length > 0)
+  const slides = useMemo(() => (images && images.length > 0 ? images : [DEFAULT_PHOTO_SRC]), [images])
 
   const [open, setOpen] = useState(false)
+  const [bannerIndex, setBannerIndex] = useState(0)
+  const [bannerPaused, setBannerPaused] = useState(false)
+  const [reducedMotion, setReducedMotion] = useState(false)
   // Shown already in this session (or very recently in another tab): the
   // floating button takes over from here. Read from storage on every render
   // (the server has none, so its HTML never has the button); `openedHere`
@@ -116,10 +133,29 @@ function DealPopup({
   // Where focus goes back to on close (Radix only returns it to a Trigger).
   const openerRef = useRef<HTMLElement | null>(null)
   const activeRef = useRef(active)
+  const slidesRef = useRef(slides)
 
   useEffect(() => {
     activeRef.current = active
   }, [active])
+
+  useEffect(() => {
+    slidesRef.current = slides
+  }, [slides])
+
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)")
+    const update = () => setReducedMotion(query.matches)
+    update()
+    query.addEventListener("change", update)
+    return () => query.removeEventListener("change", update)
+  }, [])
+
+  useEffect(() => {
+    if (!open || slides.length <= 1 || bannerPaused || reducedMotion) return
+    const timer = setInterval(() => setBannerIndex((i) => (i + 1) % slides.length), BANNER_INTERVAL_MS)
+    return () => clearInterval(timer)
+  }, [open, slides.length, bannerPaused, reducedMotion])
 
   // The one automatic opening.
   useEffect(() => {
@@ -130,7 +166,7 @@ function DealPopup({
     const schedule = () => {
       clearTimeout(timer)
       timer = setTimeout(attempt, DEAL_POPUP_DELAY_MS)
-      warmTimer ??= setTimeout(warmPhoto, DEAL_POPUP_DELAY_MS / 2)
+      warmTimer ??= setTimeout(() => warmPhotos(slidesRef.current), DEAL_POPUP_DELAY_MS / 2)
     }
     const attempt = () => {
       if (!activeRef.current) return stop()
@@ -224,14 +260,30 @@ function DealPopup({
                       </button>
                     </DialogPrimitive.Close>
 
-                    <div className="relative m-3 mb-0 aspect-[5/2] shrink-0 overflow-hidden rounded-[1.25rem] bg-charcoal sm:aspect-[21/10]">
-                      <Image
-                        src={PHOTO.src}
-                        alt={t("home.deals.imageAlt")}
-                        fill
-                        sizes={PHOTO.sizes}
-                        className={cn("object-cover object-[45%_55%]", !active && "grayscale")}
-                      />
+                    <div
+                      className="relative m-3 mb-0 aspect-[5/2] shrink-0 overflow-hidden rounded-[1.25rem] bg-charcoal sm:aspect-[21/10]"
+                      onMouseEnter={() => setBannerPaused(true)}
+                      onMouseLeave={() => setBannerPaused(false)}
+                    >
+                      {slides.map((src, i) => {
+                        const activeSlide = i === bannerIndex % slides.length
+                        return (
+                          <Image
+                            key={`${src}-${i}`}
+                            src={src}
+                            alt={hasCustomBanners ? (i === 0 ? headline : "") : t("home.deals.imageAlt")}
+                            fill
+                            sizes={PHOTO_SIZES}
+                            unoptimized={isRemoteUrl(src)}
+                            className={cn(
+                              "object-cover transition-opacity duration-500",
+                              hasCustomBanners ? "object-center" : "object-[45%_55%]",
+                              activeSlide ? "opacity-100" : "pointer-events-none opacity-0",
+                              !active && "grayscale"
+                            )}
+                          />
+                        )
+                      })}
                       <div
                         aria-hidden
                         className="pointer-events-none absolute inset-0 bg-linear-to-t from-charcoal/75 via-charcoal/10 to-transparent"
@@ -241,6 +293,31 @@ function DealPopup({
                           <Timer aria-hidden className="size-3.5 text-gold" />
                           {t("home.deals.limitedTime")}
                         </p>
+                      )}
+                      {slides.length > 1 && (
+                        <div className="absolute right-3 bottom-3 flex items-center gap-1 rounded-full bg-charcoal/75 px-2 py-1 ring-1 ring-white/15 backdrop-blur-xs">
+                          {slides.map((src, i) => {
+                            const selected = i === bannerIndex % slides.length
+                            return (
+                              <button
+                                key={`${src}-dot-${i}`}
+                                type="button"
+                                onClick={() => setBannerIndex(i)}
+                                aria-label={t("home.dealPopup.showBanner", { index: i + 1, total: slides.length })}
+                                aria-current={selected ? "true" : undefined}
+                                className="flex size-5 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                              >
+                                <span
+                                  aria-hidden
+                                  className={cn(
+                                    "block h-1.5 rounded-full transition-[width,background-color]",
+                                    selected ? "w-3.5 bg-gold" : "w-1.5 bg-white/50 hover:bg-white/80"
+                                  )}
+                                />
+                              </button>
+                            )
+                          })}
+                        </div>
                       )}
                     </div>
 

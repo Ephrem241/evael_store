@@ -16,7 +16,7 @@ const MAX_INPUT_BYTES = 15 * 1024 * 1024
 const MAX_DIMENSION = 1600
 const WEBP_QUALITY = 0.85
 
-export type ImageBucket = "products" | "categories"
+export type ImageBucket = "products" | "categories" | "banners"
 
 // Downscales (never upscales) so the longest edge is at most MAX_DIMENSION,
 // and re-encodes as WebP. Done in the browser with a canvas — no native

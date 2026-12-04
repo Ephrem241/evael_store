@@ -5,14 +5,16 @@ import { useRouter } from "next/navigation"
 import { useForm, useWatch, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { toast } from "sonner"
+import { Trash2 } from "lucide-react"
 
 import { nameOf } from "@/lib/i18n/content"
 import { useT } from "@/lib/i18n/provider"
 import { useAdminCategories } from "@/lib/hooks/use-admin-data"
-import { createProduct, updateProduct } from "@/lib/services/admin-catalog"
+import { createProduct, deleteProduct, updateProduct } from "@/lib/services/admin-catalog"
 import { MAX_SLUG_LENGTH } from "@/lib/slug"
 import { applyDiscount, discountPercent, MAX_DISCOUNT_PERCENT } from "@/lib/discount"
 import { productSchema, type ProductValues } from "@/components/admin/product-schema"
+import { ConfirmDeleteDialog } from "@/components/admin/confirm-delete-dialog"
 import { FormField } from "@/components/forms/form-field"
 import { ProductImagesField } from "@/components/admin/product-images-field"
 import { ProductSizesField } from "@/components/admin/product-sizes-field"
@@ -62,6 +64,8 @@ function AdminProductForm({ product }: { product?: Product }) {
   const router = useRouter()
   const { data: categories = [] } = useAdminCategories()
   const [slugTouched, setSlugTouched] = useState(!!product)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const [deleting, setDeleting] = useState(false)
   const [discount, setDiscount] = useState(() =>
     product ? String(discountPercent(product.price, product.compare_at_price) || "") : ""
   )
@@ -113,6 +117,20 @@ function AdminProductForm({ product }: { product?: Product }) {
       return
     }
     toast.success(product ? t("admin.products.updated") : t("admin.products.created"))
+    router.push("/admin/products")
+  }
+
+  async function handleDelete() {
+    if (!product) return
+    setDeleting(true)
+    const result = await deleteProduct(product.id)
+    setDeleting(false)
+    if (!result.success) {
+      toast.error(result.error)
+      return
+    }
+    setConfirmDelete(false)
+    toast.success(t("admin.products.deleted", { name: nameOf(product, t.locale) }))
     router.push("/admin/products")
   }
 
@@ -323,14 +341,35 @@ function AdminProductForm({ product }: { product?: Product }) {
         {t("admin.productForm.flashSaleHint")}
       </p>
 
-      <div className="flex justify-end gap-2">
-        <Button type="button" variant="outline" onClick={() => router.push("/admin/products")}>
-          {t("common.cancel")}
-        </Button>
-        <Button type="submit" disabled={isSubmitting}>
-          {product ? t("admin.productForm.save") : t("admin.productForm.create")}
-        </Button>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {product ? (
+          <Button type="button" variant="outline" onClick={() => setConfirmDelete(true)}>
+            <Trash2 aria-hidden className="size-4" />
+            {t("admin.products.delete")}
+          </Button>
+        ) : (
+          <span />
+        )}
+        <div className="flex gap-2">
+          <Button type="button" variant="outline" onClick={() => router.push("/admin/products")}>
+            {t("common.cancel")}
+          </Button>
+          <Button type="submit" disabled={isSubmitting}>
+            {product ? t("admin.productForm.save") : t("admin.productForm.create")}
+          </Button>
+        </div>
       </div>
+
+      {product && (
+        <ConfirmDeleteDialog
+          open={confirmDelete}
+          onOpenChange={setConfirmDelete}
+          title={t("admin.products.deleteTitle")}
+          description={t("admin.products.deleteText", { name: nameOf(product, t.locale) })}
+          deleting={deleting}
+          onConfirm={handleDelete}
+        />
+      )}
     </form>
   )
 }
