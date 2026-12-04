@@ -1,11 +1,21 @@
-import { PARTNER_STORES } from "@/lib/data/partner-stores"
+import { PARTNER_STORES, type PartnerStore } from "@/lib/data/partner-stores"
 import { getT } from "@/lib/i18n/server"
 import { PartnerStoreLogo } from "@/components/home/partner-store-logos"
 import { SectionHeading } from "@/components/home/section-heading"
 import { Reveal } from "@/components/motion/reveal"
 
+function StoreCard({ store }: { store: PartnerStore }) {
+  return (
+    <li className="flex w-36 shrink-0 flex-col items-center justify-center gap-1.5 rounded-card border border-border bg-surface px-3 py-3.5 text-center text-charcoal shadow-soft sm:w-44 motion-reduce:w-auto">
+      <PartnerStoreLogo id={store.id} />
+      <span className="text-[11px] font-medium text-muted-text">{store.name}</span>
+    </li>
+  )
+}
+
 // International marketplaces Evael Store accepts custom order links from,
-// placed directly beneath the category grid.
+// shown as a continuous promotional marquee beneath the category grid (and as
+// a static grid when reduced motion is requested).
 async function PartnerStores() {
   const t = await getT()
 
@@ -19,20 +29,23 @@ async function PartnerStores() {
           href="/contact"
           linkLabel={t("home.partnerStores.cta")}
         />
-        <ul
-          aria-label={t("home.partnerStores.listLabel")}
-          className="grid grid-cols-2 gap-2.5 min-[420px]:grid-cols-3 sm:grid-cols-4 sm:gap-3 lg:grid-cols-7"
-        >
-          {PARTNER_STORES.map((store) => (
-            <li
-              key={store.id}
-              className="flex flex-col items-center justify-center gap-1.5 rounded-card border border-border bg-surface px-3 py-3.5 text-center text-charcoal shadow-soft"
+        <div className="group/marquee relative overflow-hidden py-1 [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)] motion-reduce:[mask-image:none]">
+          <div className="flex w-max animate-partner-marquee group-hover/marquee:[animation-play-state:paused] group-focus-within/marquee:[animation-play-state:paused] motion-reduce:w-auto motion-reduce:animate-none">
+            <ul
+              aria-label={t("home.partnerStores.listLabel")}
+              className="flex shrink-0 gap-3 pr-3 motion-reduce:grid motion-reduce:w-full motion-reduce:grid-cols-2 motion-reduce:gap-2.5 motion-reduce:pr-0 motion-reduce:min-[420px]:grid-cols-3 motion-reduce:sm:grid-cols-4 motion-reduce:lg:grid-cols-7"
             >
-              <PartnerStoreLogo id={store.id} />
-              <span className="text-[11px] font-medium text-muted-text">{store.name}</span>
-            </li>
-          ))}
-        </ul>
+              {PARTNER_STORES.map((store) => (
+                <StoreCard key={store.id} store={store} />
+              ))}
+            </ul>
+            <ul aria-hidden="true" className="flex shrink-0 gap-3 pr-3 motion-reduce:hidden">
+              {PARTNER_STORES.map((store) => (
+                <StoreCard key={`${store.id}-copy`} store={store} />
+              ))}
+            </ul>
+          </div>
+        </div>
       </section>
     </Reveal>
   )

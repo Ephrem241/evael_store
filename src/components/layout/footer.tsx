@@ -3,7 +3,6 @@ import Link from "next/link"
 import { cn } from "cn"
 
 import { BRAND_NAME } from "@/lib/brand"
-import { whatsappLink } from "@/lib/contact-links"
 import { nameOf } from "@/lib/i18n/content"
 import { getT } from "@/lib/i18n/server"
 import type { MessageKey } from "@/lib/i18n/translator"
@@ -18,7 +17,7 @@ import { ChannelLogo } from "@/components/contact/channel-logos"
 import { ContactChannels } from "@/components/contact/contact-channels"
 import { MobileCollapsible } from "@/components/ui/mobile-collapsible"
 
-const DEVELOPER_WHATSAPP_NUMBER = "+251924010484"
+const DEVELOPER_WHATSAPP_URL = "https://wa.me/251924010484"
 
 const columns: { id: string; title: MessageKey; links: { href: string; label: MessageKey }[] }[] = [
   {
@@ -141,11 +140,13 @@ async function Footer() {
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <p className="text-xs text-white/60">{t("footer.rights", { year: new Date().getFullYear(), brand: BRAND_NAME })}</p>
             <a
-              href={whatsappLink(DEVELOPER_WHATSAPP_NUMBER) ?? undefined}
+              href={DEVELOPER_WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 rounded-sm text-xs text-white/75 transition-colors outline-none hover:text-gold focus-visible:text-gold focus-visible:underline max-lg:min-h-11"
             >
               <ChannelLogo channel="whatsapp" className="size-4" />
-              <span>{t("footer.developerWhatsApp", { phone: DEVELOPER_WHATSAPP_NUMBER })}</span>
+              <span>{t("footer.developerWhatsApp")}</span>
             </a>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
