@@ -73,6 +73,7 @@ export const footer = {
   subscribe: "Subscribe",
   subscribeText: "Get the latest updates and exclusive offers.",
   madeFor: "Made for Ethiopia",
+  developerWhatsApp: "Developer WhatsApp: {phone}",
 }
 
 export const meta = {

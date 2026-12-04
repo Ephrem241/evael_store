@@ -3,6 +3,7 @@ import Link from "next/link"
 import { cn } from "cn"
 
 import { BRAND_NAME } from "@/lib/brand"
+import { whatsappLink } from "@/lib/contact-links"
 import { nameOf } from "@/lib/i18n/content"
 import { getT } from "@/lib/i18n/server"
 import type { MessageKey } from "@/lib/i18n/translator"
@@ -13,8 +14,11 @@ import { Logo } from "@/components/layout/logo"
 import { LanguageSwitcher } from "@/components/layout/language-switcher"
 import { EthiopiaFlag } from "@/components/layout/ethiopia-flag"
 import { Newsletter } from "@/components/home/newsletter"
+import { ChannelLogo } from "@/components/contact/channel-logos"
 import { ContactChannels } from "@/components/contact/contact-channels"
 import { MobileCollapsible } from "@/components/ui/mobile-collapsible"
+
+const DEVELOPER_WHATSAPP_NUMBER = "+251924010484"
 
 const columns: { id: string; title: MessageKey; links: { href: string; label: MessageKey }[] }[] = [
   {
@@ -134,7 +138,16 @@ async function Footer() {
 
       <div className="border-t border-white/10">
         <Container className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-white/60">{t("footer.rights", { year: new Date().getFullYear(), brand: BRAND_NAME })}</p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <p className="text-xs text-white/60">{t("footer.rights", { year: new Date().getFullYear(), brand: BRAND_NAME })}</p>
+            <a
+              href={whatsappLink(DEVELOPER_WHATSAPP_NUMBER) ?? undefined}
+              className="inline-flex items-center gap-1.5 rounded-sm text-xs text-white/75 transition-colors outline-none hover:text-gold focus-visible:text-gold focus-visible:underline max-lg:min-h-11"
+            >
+              <ChannelLogo channel="whatsapp" className="size-4" />
+              <span>{t("footer.developerWhatsApp", { phone: DEVELOPER_WHATSAPP_NUMBER })}</span>
+            </a>
+          </div>
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
             {/* Phones and tablets only: the desktop switch is in the announcement bar. */}
             <div className="flex items-center gap-2 text-xs text-white/60 lg:hidden">

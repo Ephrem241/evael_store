@@ -63,6 +63,7 @@ export const footer: Dictionary["footer"] = {
   subscribe: "ይመዝገቡ",
   subscribeText: "የቅርብ ጊዜ ዜናዎችን እና ልዩ ቅናሾችን ያግኙ።",
   madeFor: "ለኢትዮጵያ የተሰራ",
+  developerWhatsApp: "የገንቢው ዋትስአፕ፦ {phone}",
 }
 
 export const meta: Dictionary["meta"] = {
