@@ -13,6 +13,12 @@ export const home: Dictionary["home"] = {
   categoriesTitle: "በምድብ ይግዙ",
   viewAll: "ሁሉንም ይመልከቱ",
   viewAllCategories: "ሁሉንም ምድቦች ይመልከቱ",
+  partnerStores: {
+    title: "ትዕዛዝ የምንቀበልባቸው መደብሮች",
+    subtitle: "ከእነዚህ ዓለም አቀፍ መደብሮች የፈለጉትን ዕቃ ሊንክ ይላኩልን፤ አዝዘን እስከ ኢትዮጵያ እናደርስልዎታለን።",
+    cta: "ትዕዛዝ ይጠይቁ",
+    listLabel: "ትዕዛዝ የሚቀበሉ ዓለም አቀፍ መደብሮች",
+  },
   categoryProducts: { one: "{count} ምርት", other: "{count} ምርቶች" },
   dealsTile: { subtitle: "የበለጠ ይቆጥቡ" },
   featuredTitle: "ተፈላጊ ምርቶች",

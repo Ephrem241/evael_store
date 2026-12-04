@@ -23,6 +23,7 @@ import { DealPopup } from "@/components/home/deal-popup"
 import { CategorySection } from "@/components/home/category-section"
 import { SavingsBanner } from "@/components/home/savings-banner"
 import { PaymentMethods } from "@/components/home/payment-methods"
+import { PartnerStores } from "@/components/home/partner-stores"
 import { SaleEventBanner } from "@/components/home/sale-event-banner"
 import { PromoTiles } from "@/components/home/promo-tiles"
 import { ForYouFeed } from "@/components/home/for-you-feed"
@@ -116,6 +117,7 @@ export default async function Home() {
           <CategorySection categories={categories} />
         </div>
       </div>
+      <PartnerStores />
       <PromoTiles
         tiles={[
           { id: "trending", title: t("home.featuredTitle"), href: "/shop", products: featured },

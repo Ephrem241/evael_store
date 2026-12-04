@@ -15,6 +15,12 @@ export const home = {
   categoriesTitle: "Shop by Category",
   viewAll: "View All",
   viewAllCategories: "View All Categories",
+  partnerStores: {
+    title: "We Accept Orders From",
+    subtitle: "Send us a link to any item from these international stores and we'll order and deliver it to Ethiopia.",
+    cta: "Request an order",
+    listLabel: "Supported international stores",
+  },
   // Under each category card: how many products it really holds.
   categoryProducts: { one: "{count} product", other: "{count} products" },
   // The Deals tile at the end of the category row (its title is nav.deals).
