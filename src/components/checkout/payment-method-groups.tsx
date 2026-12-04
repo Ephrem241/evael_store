@@ -10,15 +10,43 @@ function methodName(method: PaymentMethod, t: Translator): string {
   return "key" in method.label ? t(method.label.key) : method.label.name
 }
 
+const COLORFUL_METHOD_STYLE: Record<string, { chip: string; badge: string }> = {
+  cod: {
+    chip: "border-success/35 bg-success-tint text-charcoal",
+    badge: "bg-success text-white",
+  },
+  telebirr: {
+    chip: "border-brand/25 bg-brand-soft text-brand-ink",
+    badge: "bg-brand-strong text-white",
+  },
+  cbe: {
+    chip: "border-info/25 bg-surface text-info",
+    badge: "bg-info text-white",
+  },
+  awash: {
+    chip: "border-gold-border bg-warning-tint text-warning-text",
+    badge: "bg-gold text-brand-deepest",
+  },
+  dashen: {
+    chip: "border-brand/25 bg-surface text-brand-ink",
+    badge: "bg-brand text-white",
+  },
+  abyssinia: {
+    chip: "border-gold-border bg-warning-tint text-charcoal",
+    badge: "bg-brand-deepest text-gold",
+  },
+}
+
 // One group of methods under a small label pill: "Available" in the success
-// colour, "Coming Soon" in the secondary one. Each method is a white chip with
-// a line icon and its name (no logos until their owners allow it).
+// colour, "Coming Soon" in the secondary one (or gold when `colorful`). Each
+// method is a chip with an icon and its name.
 function MethodGroup({
   id,
   label,
   tone,
   methods,
   size,
+  colorful,
   t,
 }: {
   id: string
@@ -26,35 +54,57 @@ function MethodGroup({
   tone: "success" | "muted"
   methods: PaymentMethod[]
   size: "md" | "sm"
+  colorful: boolean
   t: Translator
 }) {
   return (
-    <div className="space-y-2">
+    <div className={cn(colorful ? "space-y-1.5 sm:space-y-2" : "space-y-2")}>
       <p
         id={id}
         className={cn(
-          "inline-flex h-5 items-center rounded-full px-2 text-[11px] font-semibold",
-          tone === "success" ? "bg-success/10 text-success" : "bg-subtle text-muted-text"
+          "inline-flex h-5 items-center rounded-full px-2.5 text-[11px] font-semibold",
+          tone === "success"
+            ? colorful
+              ? "bg-success text-white"
+              : "bg-success/10 text-success"
+            : colorful
+              ? "bg-gold text-brand-deepest"
+              : "bg-subtle text-muted-text"
         )}
       >
         {label}
       </p>
-      <ul aria-labelledby={id} className="flex flex-wrap gap-2">
+      <ul aria-labelledby={id} className={cn("flex flex-wrap", colorful ? "gap-1.5 sm:gap-2" : "gap-2")}>
         {methods.map((method) => {
           const Icon = ICONS[method.kind]
+          const style = colorful ? COLORFUL_METHOD_STYLE[method.id] : undefined
           return (
             <li
               key={method.id}
               className={cn(
-                "inline-flex items-center gap-2 rounded-(--radius-control) border border-border bg-surface font-medium text-charcoal",
-                size === "md" ? "h-10 px-3 text-sm" : "h-8 px-2.5 text-xs"
+                "inline-flex items-center gap-1.5 rounded-(--radius-control) border font-medium sm:gap-2",
+                style ? style.chip : "border-border bg-surface text-charcoal",
+                size === "md"
+                  ? colorful
+                    ? "h-8 px-2.5 text-xs sm:h-10 sm:px-3 sm:text-sm"
+                    : "h-10 px-3 text-sm"
+                  : "h-8 px-2.5 text-xs"
               )}
             >
-              <Icon
-                aria-hidden
-                className={cn(size === "md" ? "size-4" : "size-3.5", method.available ? "text-success" : "text-muted-text")}
-                strokeWidth={1.5}
-              />
+              {style ? (
+                <span
+                  aria-hidden
+                  className={cn("flex size-4.5 shrink-0 items-center justify-center rounded-full sm:size-5", style.badge)}
+                >
+                  <Icon className="size-3" strokeWidth={2} />
+                </span>
+              ) : (
+                <Icon
+                  aria-hidden
+                  className={cn(size === "md" ? "size-4" : "size-3.5", method.available ? "text-success" : "text-muted-text")}
+                  strokeWidth={1.5}
+                />
+              )}
               {methodName(method, t)}
             </li>
           )
@@ -74,11 +124,13 @@ function PaymentMethodGroups({
   t,
   idPrefix,
   size = "md",
+  colorful = false,
   className,
 }: {
   t: Translator
   idPrefix: string
   size?: "md" | "sm"
+  colorful?: boolean
   className?: string
 }) {
   const available = paymentMethods.filter((method) => method.available)
@@ -93,6 +145,7 @@ function PaymentMethodGroups({
           tone="success"
           methods={available}
           size={size}
+          colorful={colorful}
           t={t}
         />
       )}
@@ -103,6 +156,7 @@ function PaymentMethodGroups({
           tone="muted"
           methods={upcoming}
           size={size}
+          colorful={colorful}
           t={t}
         />
       )}
