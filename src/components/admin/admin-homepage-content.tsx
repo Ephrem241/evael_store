@@ -98,6 +98,15 @@ function AdminHomepageContent() {
             registration={register("heroSecondaryCtaHref")}
           />
         </div>
+        <div className="border-t border-border pt-4">
+          <Controller
+            name="heroImages"
+            control={control}
+            render={({ field }) => (
+              <BannerImagesField id="heroImages" kind="hero" value={field.value ?? []} onChange={field.onChange} />
+            )}
+          />
+        </div>
       </section>
 
       <section className="space-y-4 rounded-card border border-border bg-card p-5">
@@ -141,8 +150,37 @@ function AdminHomepageContent() {
             render={({ field }) => (
               <BannerImagesField
                 id="promoImages"
+                kind="popup"
                 value={field.value ?? []}
                 onChange={field.onChange}
+              />
+            )}
+          />
+        </div>
+      </section>
+
+      <section className="space-y-6 rounded-card border border-border bg-card p-5">
+        <div className="space-y-1">
+          <h2 className="font-medium text-charcoal">{t("admin.homepage.saleBanners")}</h2>
+          <p className="text-xs leading-relaxed text-muted-text">{t("admin.homepage.saleBannersHint")}</p>
+        </div>
+        <Controller
+          name="flashImages"
+          control={control}
+          render={({ field }) => (
+            <BannerImagesField id="flashImages" kind="flash" value={field.value ?? []} onChange={field.onChange} />
+          )}
+        />
+        <div className="border-t border-border pt-4">
+          <Controller
+            name="savingsImage"
+            control={control}
+            render={({ field }) => (
+              <BannerImagesField
+                id="savingsImage"
+                kind="savings"
+                value={field.value ? [field.value] : []}
+                onChange={(urls) => field.onChange(urls[0] ?? "")}
               />
             )}
           />

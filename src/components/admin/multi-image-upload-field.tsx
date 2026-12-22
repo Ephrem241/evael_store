@@ -15,6 +15,7 @@ export interface MultiImageLabels {
   hint: string
   add: string
   limit: string
+  /** Shown on the first image; "" for none (a single-image field). */
   primaryBadge: string
   itemLabel: (n: number) => string
   moveEarlier: (n: number) => string
@@ -123,7 +124,7 @@ function MultiImageUploadField({
                     aspectClassName={aspectClassName}
                     className="rounded-lg"
                   />
-                  {index === 0 && (
+                  {index === 0 && labels.primaryBadge && (
                     <span className="absolute top-1.5 left-1.5 rounded-md bg-brand-strong px-1.5 py-0.5 text-[11px] font-semibold text-white">
                       {labels.primaryBadge}
                     </span>

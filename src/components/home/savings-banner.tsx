@@ -13,10 +13,15 @@ import { Reveal } from "@/components/motion/reveal"
 // left-to-right fade, the shopper clear on the right. Phones get a 2:1 card
 // (a sibling of the hero card) with smaller type and a compact button.
 //
+// The photo is the admin's (Admin → Homepage) when one is set, else the
+// built-in one.
+//
 // The figure is the biggest discount really on sale right now (`percent`),
 // so the banner can never promise more than exists; the page leaves the
 // banner out when nothing is discounted.
-async function SavingsBanner({ percent }: { percent: number }) {
+const DEFAULT_IMAGE = "/images/home/savings-banner.jpg"
+
+async function SavingsBanner({ percent, image }: { percent: number; image?: string }) {
   const t = await getT()
 
   return (
@@ -27,7 +32,7 @@ async function SavingsBanner({ percent }: { percent: number }) {
       >
         <div className="absolute inset-0 -z-10">
           <Image
-            src="/images/home/savings-banner.jpg"
+            src={image || DEFAULT_IMAGE}
             alt=""
             fill
             sizes="(min-width: 1280px) 1232px, 100vw"

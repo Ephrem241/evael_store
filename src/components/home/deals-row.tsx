@@ -1,5 +1,7 @@
+import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight, Zap } from "lucide-react"
+import { cn } from "cn"
 
 import { getT } from "@/lib/i18n/server"
 import type { ProductWithCategory } from "@/lib/services/catalog"
@@ -19,15 +21,30 @@ const RAIL_ID = "deals-rail"
 // phones and tablets): a red bolt, "FLASH DEALS" in gold capitals, its line,
 // the countdown (only for a real, admin-set end date) and a gold "View All
 // Deals" button; on the right a row of compact white product cards.
+//
+// Above both, the admin's Flash Deals banners (Admin → Homepage), when there
+// are any: wide 3:1 pictures, together one link to the deals page. Phones
+// stack them; wider screens put two (from 640px) or three (from 1024px) side
+// by side. The pictures are the admin's artwork, so they carry no alt text of
+// their own; the link is named in words.
 async function DealsRow({
   products,
   countdown,
+  images = [],
 }: {
   products: ProductWithCategory[]
   countdown?: { endsAt: string; initialRemainingMs: number }
+  images?: string[]
 }) {
   if (products.length === 0) return null
   const t = await getT()
+  const columns = images.length >= 3 ? "lg:grid-cols-3" : images.length === 2 ? "sm:grid-cols-2" : ""
+  const imageSizes =
+    images.length >= 3
+      ? "(min-width: 1280px) 390px, (min-width: 1024px) 31vw, 100vw"
+      : images.length === 2
+        ? "(min-width: 1280px) 600px, (min-width: 640px) 48vw, 100vw"
+        : "(min-width: 1280px) 1200px, 100vw"
 
   return (
     <Reveal>
@@ -35,6 +52,28 @@ async function DealsRow({
         aria-labelledby="deals-row-heading"
         className="grid grid-cols-1 gap-5 rounded-hero bg-brand-deepest p-4 sm:p-5 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-center lg:gap-8"
       >
+        {images.length > 0 && (
+          <Link
+            href="/deals"
+            aria-label={t("home.flashBanners")}
+            className={cn(
+              "grid grid-cols-1 gap-3 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-brand-deepest lg:col-span-2",
+              columns
+            )}
+          >
+            {images.map((src) => (
+              <span key={src} className="relative block aspect-[3/1] overflow-hidden rounded-xl bg-brand-deep">
+                <Image
+                  src={src}
+                  alt=""
+                  fill
+                  sizes={imageSizes}
+                  className="object-cover transition-transform duration-300 hover:scale-[1.02] motion-reduce:transition-none motion-reduce:hover:scale-100"
+                />
+              </span>
+            ))}
+          </Link>
+        )}
         <div className="space-y-4 text-white lg:space-y-5">
           <div className="space-y-1.5">
             <h2 id="deals-row-heading" className="flex items-center gap-2 text-xl font-extrabold tracking-wide text-gold uppercase">

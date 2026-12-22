@@ -368,7 +368,7 @@ export const admin = {
   },
   homepage: {
     title: "Homepage",
-    subtitle: "Edit the hero and promotional banner shown on your storefront.",
+    subtitle: "Edit the hero, the promotion and the banner images shown on your storefront.",
     hint: "Each text has an English and an Amharic version. If an Amharic text is left empty, the English one is shown to Amharic visitors.",
     hero: "Hero banner",
     promo: "Promotional banner",
@@ -401,6 +401,21 @@ export const admin = {
       remove: "Remove banner {n}",
       moved: "Banner moved to position {to}.",
       removed: "Banner removed.",
+    },
+    heroImages: {
+      title: "Hero banner photos",
+      hint: "Upload up to {max} photos; the hero shows them one after another, in this order. The words sit on the left of each photo, so keep the subject on the right. Leave empty to use the default photos.",
+    },
+    saleBanners: "Flash Deals and Big Savings banners",
+    saleBannersHint: "These banners only show while products are on sale.",
+    flashImages: {
+      title: "Flash Deals banners",
+      hint: "Upload up to {max} wide banners shown at the top of the Flash Deals section. They link to the deals page. Leave empty to show only the products.",
+    },
+    savingsImage: {
+      title: "Big Savings banner photo",
+      hint: "One photo for the \"Big savings. Every day.\" banner. The words sit on the left, so keep the subject on the right. Leave empty to use the default photo.",
+      add: "Add photo",
     },
     save: "Save changes",
     saved: "Homepage updated.",

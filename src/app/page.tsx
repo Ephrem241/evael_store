@@ -126,8 +126,8 @@ export default async function Home() {
         ]}
       />
       {saleEvent && <SaleEventBanner event={saleEvent} categories={categories} />}
-      {deals.count > 0 && <SavingsBanner percent={deals.maxDiscountPercent} />}
-      <DealsRow products={flashDeals} countdown={dealDeadline} />
+      {deals.count > 0 && <SavingsBanner percent={deals.maxDiscountPercent} image={settings.savingsImage} />}
+      <DealsRow products={flashDeals} countdown={dealDeadline} images={settings.flashImages} />
       <ForYouFeed first={feed} />
       <PaymentMethods />
     </div>

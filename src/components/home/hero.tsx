@@ -15,11 +15,16 @@ const PHOTOS: HeroPhoto[] = [
   { src: "/images/home/hero-living-room.jpg", position: "72% 50%" },
 ]
 
+// Where an admin's own photos (Admin → Homepage) are anchored: right of
+// centre, where the admin is asked to put the subject.
+const UPLOADED_POSITION = "70% 50%"
+
 // The homepage's opening: the photographs (cross-fading, see HeroSlideshow)
 // with the cream fading in from the left, and on it the eyebrow, the
 // headline, its line and two buttons.
 //
-// The copy is the admin's (homepage_sections). Each line break in the
+// The copy is the admin's (homepage_sections), and so are the photos once
+// the admin has uploaded some; until then the built-in PHOTOS are shown. Each line break in the
 // headline is kept: the LAST line is the big gold one ("Made for Ethiopia."),
 // in gold-display — at 24px+ bold it is large text, which needs 3:1 and gets
 // 3.5:1 on cream. On desktop the lines before it are as big, in the text
@@ -34,10 +39,13 @@ const PHOTOS: HeroPhoto[] = [
 // and the one button, a small black "SHOP NOW".
 async function Hero({ settings, dealPercent }: { settings: HomepageSettings; dealPercent: number | null }) {
   const t = await getT()
+  const photos = settings.heroImages.length
+    ? settings.heroImages.map((src) => ({ src, position: UPLOADED_POSITION }))
+    : PHOTOS
   const lines = settings.heroHeadline.split("\n").filter((line) => line.trim() !== "")
 
   return (
-    <HeroSlideshow photos={PHOTOS} labelledBy="hero-heading" flourish={t("home.hero.flourish")}>
+    <HeroSlideshow photos={photos} labelledBy="hero-heading" flourish={t("home.hero.flourish")}>
       <div className="animate-fade-up max-lg:max-w-[52%] lg:max-w-[38rem]">
         <p className="mb-3 type-eyebrow text-gold-ink max-lg:hidden">{t("home.hero.eyebrow")}</p>
         <h1 id="hero-heading" className="font-display font-bold tracking-[-0.02em]">

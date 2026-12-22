@@ -3,7 +3,9 @@ import type { Locale } from "@/lib/i18n/config"
 
 // Homepage content (spec Section 33): one hero + one promo banner, stored as
 // two keyed rows in `homepage_sections` (a deliberate match for Phase 11's
-// "exactly one hero, one promo slot" design — not a general CMS).
+// "exactly one hero, one promo slot" design — not a general CMS). The promo
+// row also carries the images of the Big Savings banner and the Flash Deals
+// panel, so no new table or row is needed for them.
 //
 // Every visible text exists in English (`headline`) and Amharic
 // (`headline_am`) inside the row's JSON; links and banner images are shared.
@@ -40,7 +42,22 @@ export interface HomepageSettings {
    * bucket). Empty means the popup falls back to the default store photo.
    */
   promoImages: string[]
+  /**
+   * The hero slideshow's photos (stored in the `banners` bucket), in order.
+   * Empty means the built-in store photos.
+   */
+  heroImages: string[]
+  /** The "Big Savings" banner's photo; "" means the built-in one. */
+  savingsImage: string
+  /**
+   * Banner images shown at the top of the homepage's Flash Deals panel, in
+   * order. Empty means the panel shows only its products.
+   */
+  flashImages: string[]
 }
+
+/** How many images the admin may give each banner. */
+export const BANNER_IMAGE_LIMITS = { hero: 5, promo: 5, savings: 1, flash: 3 } as const
 
 // Only used if the rows are missing entirely (never on a properly migrated
 // project — 0005 seeds both), so the storefront can't render blank.
@@ -72,6 +89,9 @@ export const DEFAULT_HOMEPAGE_SETTINGS: HomepageSettings = {
   promoCtaHref: "/deals",
   promoEndsAt: "",
   promoImages: [],
+  heroImages: [],
+  savingsImage: "",
+  flashImages: [],
 }
 
 export type HomepageContentValue = string | string[] | undefined
@@ -85,10 +105,17 @@ function readString(value: HomepageContentValue, fallback: string): string {
   return typeof value === "string" ? value : fallback
 }
 
+// A list of image URLs, blanks dropped and cut to `max`.
+function readUrls(value: HomepageContentValue, max: number): string[] {
+  if (!Array.isArray(value)) return []
+  return value
+    .filter((url): url is string => typeof url === "string" && url.trim() !== "")
+    .map((url) => url.trim())
+    .slice(0, max)
+}
+
 function readImages(promo: Record<string, HomepageContentValue>): string[] {
-  if (Array.isArray(promo.images)) {
-    return promo.images.filter((url): url is string => typeof url === "string" && url.trim() !== "")
-  }
+  if (Array.isArray(promo.images)) return readUrls(promo.images, BANNER_IMAGE_LIMITS.promo)
   if (typeof promo.image_url === "string" && promo.image_url.trim() !== "") {
     return [promo.image_url.trim()]
   }
@@ -122,6 +149,9 @@ export function settingsFromSections(rows: HomepageSectionRow[]): HomepageSettin
     promoCtaHref: readString(promo.cta_href, d.promoCtaHref),
     promoEndsAt: readString(promo.ends_at, ""),
     promoImages: readImages(promo),
+    heroImages: readUrls(hero.images, BANNER_IMAGE_LIMITS.hero),
+    savingsImage: readString(promo.savings_image, "").trim(),
+    flashImages: readUrls(promo.flash_images, BANNER_IMAGE_LIMITS.flash),
   }
 }
 
@@ -134,13 +164,13 @@ function withoutEmpty(content: Record<string, HomepageContentValue>): Record<str
     Object.entries(content).filter(([key, value]) => {
       if (value === undefined) return false
       if (Array.isArray(value)) return value.length > 0
-      return !((key.endsWith("_am") || key === "ends_at") && value === "")
+      return !((key.endsWith("_am") || key === "ends_at" || key === "savings_image") && value === "")
     })
   )
 }
 
 export function sectionsFromSettings(s: HomepageSettings): HomepageSectionRow[] {
-  const images = s.promoImages.map((url) => url.trim()).filter(Boolean)
+  const clean = (urls: string[], max: number) => urls.map((url) => url.trim()).filter(Boolean).slice(0, max)
   return [
     {
       section_key: "hero",
@@ -155,6 +185,7 @@ export function sectionsFromSettings(s: HomepageSettings): HomepageSectionRow[] 
         secondary_cta_label: s.heroSecondaryCtaLabel,
         secondary_cta_label_am: s.heroSecondaryCtaLabelAm,
         secondary_cta_href: s.heroSecondaryCtaHref,
+        images: clean(s.heroImages, BANNER_IMAGE_LIMITS.hero),
       }),
     },
     {
@@ -170,7 +201,9 @@ export function sectionsFromSettings(s: HomepageSettings): HomepageSectionRow[] 
         cta_label_am: s.promoCtaLabelAm,
         cta_href: s.promoCtaHref,
         ends_at: s.promoEndsAt,
-        images,
+        images: clean(s.promoImages, BANNER_IMAGE_LIMITS.promo),
+        savings_image: s.savingsImage.trim(),
+        flash_images: clean(s.flashImages, BANNER_IMAGE_LIMITS.flash),
       }),
     },
   ]

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import {
+  BANNER_IMAGE_LIMITS,
   DEFAULT_HOMEPAGE_SETTINGS,
   dealsCountdown,
   endOfDayInAddis,
@@ -168,6 +169,52 @@ describe("homepage settings <-> stored sections", () => {
 
     const emptyPromo = sectionsFromSettings(DEFAULT_HOMEPAGE_SETTINGS).find((r) => r.section_key === "promo")!
     expect(emptyPromo.content).not.toHaveProperty("images")
+  })
+
+  it("round-trips hero, Flash Deals and Big Savings images into their rows", () => {
+    const withImages = {
+      ...DEFAULT_HOMEPAGE_SETTINGS,
+      heroImages: ["https://example.com/hero-1.webp", "https://example.com/hero-2.webp"],
+      flashImages: ["https://example.com/flash-1.webp"],
+      savingsImage: "https://example.com/savings.webp",
+    }
+    const rows = sectionsFromSettings(withImages)
+    expect(rows.find((r) => r.section_key === "hero")!.content.images).toEqual(withImages.heroImages)
+    const promo = rows.find((r) => r.section_key === "promo")!.content
+    expect(promo.flash_images).toEqual(withImages.flashImages)
+    expect(promo.savings_image).toBe(withImages.savingsImage)
+
+    const back = settingsFromSections(rows)
+    expect(back.heroImages).toEqual(withImages.heroImages)
+    expect(back.flashImages).toEqual(withImages.flashImages)
+    expect(back.savingsImage).toBe(withImages.savingsImage)
+  })
+
+  it("leaves the image keys out when no images are set, so the storefront uses its defaults", () => {
+    const rows = sectionsFromSettings(DEFAULT_HOMEPAGE_SETTINGS)
+    expect(rows.find((r) => r.section_key === "hero")!.content).not.toHaveProperty("images")
+    const promo = rows.find((r) => r.section_key === "promo")!.content
+    expect(promo).not.toHaveProperty("flash_images")
+    expect(promo).not.toHaveProperty("savings_image")
+
+    const settings = settingsFromSections([])
+    expect(settings.heroImages).toEqual([])
+    expect(settings.flashImages).toEqual([])
+    expect(settings.savingsImage).toBe("")
+  })
+
+  it("drops blank URLs, ignores non-strings and caps each banner at its limit", () => {
+    const tooMany = Array.from({ length: BANNER_IMAGE_LIMITS.flash + 2 }, (_, i) => `https://example.com/f${i}.webp`)
+    const settings = settingsFromSections([
+      { section_key: "hero", content: { images: [" https://example.com/h.webp ", "", "  "] } },
+      { section_key: "promo", content: { flash_images: tooMany, savings_image: ["not", "a", "string"] } },
+    ])
+    expect(settings.heroImages).toEqual(["https://example.com/h.webp"])
+    expect(settings.flashImages).toEqual(tooMany.slice(0, BANNER_IMAGE_LIMITS.flash))
+    expect(settings.savingsImage).toBe("")
+
+    const written = sectionsFromSettings({ ...DEFAULT_HOMEPAGE_SETTINGS, flashImages: tooMany })
+    expect(written.find((r) => r.section_key === "promo")!.content.flash_images).toHaveLength(BANNER_IMAGE_LIMITS.flash)
   })
 
   it("reads a single legacy image_url on promo into promoImages", () => {

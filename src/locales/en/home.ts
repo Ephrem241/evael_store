@@ -74,6 +74,7 @@ export const home = {
   flashTitle: "Flash Deals",
   flashSubtitle: "Limited-time prices. Don't miss out.",
   flashViewAll: "View All Deals",
+  flashBanners: "See all flash deals",
   // The endless product feed that closes the home page, and its button.
   forYouTitle: "For You",
   forYouMore: "View more",

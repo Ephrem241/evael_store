@@ -130,10 +130,14 @@ screen reader.
   the shop's Telegram bot (order number, customer, phone, address, items,
   total and a link to the order in the admin) to the chat in
   `TELEGRAM_CHAT_ID`. See [Telegram order alerts](#7-telegram-order-alerts).
-- **Homepage copy & popup banners** — Admin → Homepage: the hero and the
+- **Homepage copy & banner images** — Admin → Homepage: the hero and the
   "Special Deals" promotion (the popup a few seconds into a visit), each in
-  English and Amharic, plus up to 5 custom banner images for the discount popup
-  (stored in the `banners` bucket; leave empty to use the default photo). In
+  English and Amharic, plus the banner images, all stored in the `banners`
+  bucket: up to 5 hero slideshow photos, up to 5 discount popup banners, up to
+  3 wide banners at the top of the Flash Deals section (they link to `/deals`)
+  and 1 Big Savings banner photo. Leave any of them empty to use the default
+  photos (Flash Deals then shows only its products). No migration is needed:
+  they live in the existing `homepage_sections` rows. In
   the deals headline or subtext, write `{maxDiscount}` and the storefront
   replaces it with the biggest discount among products actually on sale ("Up to
   23% Off"). The promotion and the "Big Savings" banner disappear while nothing
