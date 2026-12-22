@@ -27,17 +27,26 @@ const RAIL_ID = "deals-rail"
 // stack them; wider screens put two (from 640px) or three (from 1024px) side
 // by side. The pictures are the admin's artwork, so they carry no alt text of
 // their own; the link is named in words.
+//
+// The heading and its line are the admin's (Admin → Homepage) when set;
+// empty means the built-in text.
 async function DealsRow({
   products,
   countdown,
   images = [],
+  title: customTitle = "",
+  subtitle: customSubtitle = "",
 }: {
   products: ProductWithCategory[]
   countdown?: { endsAt: string; initialRemainingMs: number }
   images?: string[]
+  title?: string
+  subtitle?: string
 }) {
   if (products.length === 0) return null
   const t = await getT()
+  const title = customTitle || t("home.flashTitle")
+  const subtitle = customSubtitle || t("home.flashSubtitle")
   const columns = images.length >= 3 ? "lg:grid-cols-3" : images.length === 2 ? "sm:grid-cols-2" : ""
   const imageSizes =
     images.length >= 3
@@ -78,9 +87,9 @@ async function DealsRow({
           <div className="space-y-1.5">
             <h2 id="deals-row-heading" className="flex items-center gap-2 text-xl font-extrabold tracking-wide text-gold uppercase">
               <Zap aria-hidden className="size-6 shrink-0 fill-sale text-sale" />
-              {t("home.flashTitle")}
+              {title}
             </h2>
-            <p className="text-sm text-white/90">{t("home.flashSubtitle")}</p>
+            <p className="text-sm text-white/90">{subtitle}</p>
           </div>
           {countdown && <DealsCountdown {...countdown} />}
           <Button variant="gold" asChild>
@@ -92,7 +101,7 @@ async function DealsRow({
         </div>
         <ProductRail
           id={RAIL_ID}
-          label={t("home.carousel.rail", { title: t("home.flashTitle") })}
+          label={t("home.carousel.rail", { title })}
           itemClassName={ITEM_WIDTH}
           bleed={false}
           items={products.map((product) => ({

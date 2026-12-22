@@ -123,12 +123,29 @@ export default async function Home() {
         tiles={[
           { id: "trending", title: t("home.featuredTitle"), href: "/shop", products: featured },
           { id: "new", title: t("home.newArrivalsTitle"), href: "/shop?sort=newest", products: newArrivals },
-          { id: "deals", title: t("home.flashTitle"), href: "/deals", products: flashDeals },
+          { id: "deals", title: settings.flashTitle || t("home.flashTitle"), href: "/deals", products: flashDeals },
         ]}
       />
       {saleEvent && <SaleEventBanner event={saleEvent} categories={categories} />}
-      {deals.count > 0 && <SavingsBanner percent={deals.maxDiscountPercent} image={settings.savingsImage} />}
-      <DealsRow products={flashDeals} countdown={dealDeadline} images={settings.flashImages} />
+      {deals.count > 0 && (
+        <SavingsBanner
+          percent={deals.maxDiscountPercent}
+          image={settings.savingsImage}
+          copy={{
+            title: settings.savingsTitle,
+            text: settings.savingsText,
+            ctaLabel: settings.savingsCtaLabel,
+            ctaHref: settings.savingsCtaHref,
+          }}
+        />
+      )}
+      <DealsRow
+        products={flashDeals}
+        countdown={dealDeadline}
+        images={settings.flashImages}
+        title={settings.flashTitle}
+        subtitle={settings.flashSubtitle}
+      />
       <ForYouFeed first={feed} />
       <PaymentMethods />
     </div>

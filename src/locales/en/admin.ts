@@ -406,6 +406,12 @@ export const admin = {
       title: "Hero banner photos",
       hint: "Upload up to {max} photos; the hero shows them one after another, in this order. The words sit on the left of each photo, so keep the subject on the right. Leave empty to use the default photos.",
     },
+    flourish: "Handwritten note on the photo",
+    heroTextHint: "The eyebrow and the handwritten note show on computers. Leave them empty to use the built-in text.",
+    flashText: "Flash Deals text",
+    bannerTextHint: "Leave a text empty to use the built-in one.",
+    savingsText: "Big Savings banner text",
+    savingsTextHint: "The \"Up to N% OFF\" line is always the biggest discount really on sale. Leave a text empty to use the built-in one; an empty link goes to the deals page.",
     saleBanners: "Flash Deals and Big Savings banners",
     saleBannersHint: "These banners only show while products are on sale.",
     flashImages: {

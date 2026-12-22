@@ -33,7 +33,7 @@ async function PartnerStores() {
           <div className="flex w-max animate-partner-marquee group-hover/marquee:[animation-play-state:paused] group-focus-within/marquee:[animation-play-state:paused] motion-reduce:w-auto motion-reduce:animate-none">
             <ul
               aria-label={t("home.partnerStores.listLabel")}
-              className="flex shrink-0 gap-3 pr-3 motion-reduce:grid motion-reduce:w-full motion-reduce:grid-cols-2 motion-reduce:gap-2.5 motion-reduce:pr-0 motion-reduce:min-[420px]:grid-cols-3 motion-reduce:sm:grid-cols-4 motion-reduce:lg:grid-cols-7"
+              className="flex shrink-0 gap-3 pr-3 motion-reduce:grid motion-reduce:w-full motion-reduce:grid-cols-2 motion-reduce:gap-2.5 motion-reduce:pr-0 motion-reduce:min-[420px]:grid-cols-3 motion-reduce:sm:grid-cols-4 motion-reduce:lg:grid-cols-8"
             >
               {PARTNER_STORES.map((store) => (
                 <StoreCard key={store.id} store={store} />

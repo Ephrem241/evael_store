@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 
 import {
   BANNER_IMAGE_LIMITS,
+  buttonLabel,
+  headlineSize,
   DEFAULT_HOMEPAGE_SETTINGS,
   dealsCountdown,
   endOfDayInAddis,
@@ -222,5 +224,64 @@ describe("homepage settings <-> stored sections", () => {
       { section_key: "promo", content: { image_url: "https://example.com/legacy.webp" } },
     ])
     expect(settings.promoImages).toEqual(["https://example.com/legacy.webp"])
+  })
+})
+
+describe("banner texts", () => {
+  it("round-trips the optional banner texts and stores none when they are empty", () => {
+    const custom = {
+      ...DEFAULT_HOMEPAGE_SETTINGS,
+      heroEyebrow: "Holiday season",
+      heroFlourishAm: "መልካም በዓል",
+      savingsTitle: "Genna savings",
+      savingsCtaHref: "/category/gifts",
+      flashTitle: "Holiday Flash Deals",
+      flashSubtitleAm: "ለበዓል ብቻ",
+    }
+    expect(settingsFromSections(sectionsFromSettings(custom))).toEqual(custom)
+
+    const rows = sectionsFromSettings({ ...DEFAULT_HOMEPAGE_SETTINGS, savingsTitle: "  " })
+    for (const row of rows) {
+      for (const key of ["hero_eyebrow", "flourish", "savings_title", "savings_cta_href", "flash_title", "flash_subtitle"]) {
+        expect(row.content).not.toHaveProperty(key)
+      }
+    }
+  })
+
+  it("picks the visitor's language and leaves unset texts empty for the built-in ones", () => {
+    const s = { ...DEFAULT_HOMEPAGE_SETTINGS, flashTitle: "Holiday Deals", flashTitleAm: "የበዓል ቅናሾች", savingsTitle: "Big Genna" }
+    expect(localizeHomepage(s, "am").flashTitle).toBe("የበዓል ቅናሾች")
+    expect(localizeHomepage(s, "en").flashTitle).toBe("Holiday Deals")
+    expect(localizeHomepage(s, "am").savingsTitle).toBe("Big Genna")
+    expect(localizeHomepage(s, "en").heroEyebrow).toBe("")
+    expect(localizeHomepage(s, "am").flashSubtitle).toBe("")
+  })
+})
+
+describe("buttonLabel", () => {
+  it("drops arrows typed at the end, since the button draws its own", () => {
+    expect(buttonLabel("Shop Christmas Deals →")).toBe("Shop Christmas Deals")
+    expect(buttonLabel("Shop now ->")).toBe("Shop now")
+    expect(buttonLabel("Shop now » ›")).toBe("Shop now")
+    expect(buttonLabel("ቅናሾችን ይግዙ")).toBe("ቅናሾችን ይግዙ")
+    expect(buttonLabel("A → B deals")).toBe("A → B deals")
+  })
+
+  it("is applied to the localized button labels", () => {
+    const s = localizeHomepage({ ...DEFAULT_HOMEPAGE_SETTINGS, heroCtaLabel: "Shop Christmas Deals →" }, "en")
+    expect(s.heroCtaLabel).toBe("Shop Christmas Deals")
+  })
+})
+
+describe("headlineSize", () => {
+  it("keeps the designed two short lines at full size", () => {
+    expect(headlineSize(["Modern Shopping.", "Made for Ethiopia."])).toBe("regular")
+    expect(headlineSize(["ዘመናዊ ግብይት።", "ለኢትዮጵያ የተሰራ።"])).toBe("regular")
+  })
+
+  it("draws a long line, especially in capitals, a size smaller", () => {
+    expect(headlineSize(["CHRISTMAS & GENNA SPECIAL OFFERS"])).toBe("long")
+    expect(headlineSize(["Christmas and Genna special offers for you"])).toBe("long")
+    expect(headlineSize(["HOLIDAY SALE", "CHRISTMAS & GENNA"])).toBe("long")
   })
 })

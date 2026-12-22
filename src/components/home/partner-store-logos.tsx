@@ -121,7 +121,22 @@ function PartnerStoreLogo({ id }: { id: PartnerStoreId }) {
             display
           >
             {/* i18n-ignore: proper brand logo mark */}
-            RNB
+            R&amp;B
+          </Wordmark>
+        </svg>
+      )
+
+    case "victoriassecret":
+      return (
+        <svg viewBox="0 0 132 36" {...svgProps}>
+          <Wordmark x={66} y={15} fill="currentColor" fontSize="11.5" fontWeight="600" letterSpacing="2.6" display>
+            {/* i18n-ignore: proper brand logo mark */}
+            VICTORIA’S
+          </Wordmark>
+          <line x1="30" y1="19.5" x2="102" y2="19.5" stroke="var(--evael-gold)" strokeWidth="0.9" strokeLinecap="round" />
+          <Wordmark x={66} y={31} fill="var(--evael-primary-ink)" fontSize="11.5" fontWeight="600" letterSpacing="4.2" display>
+            {/* i18n-ignore: proper brand logo mark */}
+            SECRET
           </Wordmark>
         </svg>
       )

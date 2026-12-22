@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react"
 import { cn } from "cn"
 
 import { getT } from "@/lib/i18n/server"
-import type { HomepageSettings } from "@/lib/services/homepage"
+import { headlineSize, type HomepageSettings } from "@/lib/services/homepage"
 import { Button } from "@/components/ui/button"
 import { HeroSlideshow, type HeroPhoto } from "@/components/home/hero-slideshow"
 
@@ -36,19 +36,35 @@ const UPLOADED_POSITION = "70% 50%"
 // Phones keep to the left half of the card, clear of the subject: no eyebrow,
 // line or second button there. Instead, under the headline, the biggest
 // discount really on sale (`dealPercent`; none when nothing is discounted),
-// and the one button, a small black "SHOP NOW".
+// and the one button, a small black "SHOP NOW", which wraps rather than run
+// onto the photo when its label is long.
+//
+// A long headline ("CHRISTMAS & GENNA SPECIAL OFFERS") is drawn a size
+// smaller (headlineSize), so it stays within three lines on desktop and
+// inside the card on phones.
+//
+// The eyebrow and the handwritten note are the admin's too when set; empty
+// means the built-in text.
 async function Hero({ settings, dealPercent }: { settings: HomepageSettings; dealPercent: number | null }) {
   const t = await getT()
   const photos = settings.heroImages.length
     ? settings.heroImages.map((src) => ({ src, position: UPLOADED_POSITION }))
     : PHOTOS
   const lines = settings.heroHeadline.split("\n").filter((line) => line.trim() !== "")
+  const long = headlineSize(lines) === "long"
+  const big = long
+    ? "text-[1.0625rem] leading-[1.15] sm:text-[1.625rem] lg:text-[2.75rem] lg:leading-[1.1]"
+    : "text-[1.5rem] leading-[1.1] sm:text-[2.25rem] lg:text-[3.75rem] lg:leading-[1.05]"
 
   return (
-    <HeroSlideshow photos={photos} labelledBy="hero-heading" flourish={t("home.hero.flourish")}>
+    <HeroSlideshow
+      photos={photos}
+      labelledBy="hero-heading"
+      flourish={settings.heroFlourish || t("home.hero.flourish")}
+    >
       <div className="animate-fade-up max-lg:max-w-[52%] lg:max-w-[38rem]">
-        <p className="mb-3 type-eyebrow text-gold-ink max-lg:hidden">{t("home.hero.eyebrow")}</p>
-        <h1 id="hero-heading" className="font-display font-bold tracking-[-0.02em]">
+        <p className="mb-3 type-eyebrow text-gold-ink max-lg:hidden">{settings.heroEyebrow || t("home.hero.eyebrow")}</p>
+        <h1 id="hero-heading" className="font-display font-bold tracking-[-0.02em] text-balance break-words">
           {lines.map((line, i) => {
             const last = i === lines.length - 1
             return (
@@ -57,8 +73,11 @@ async function Hero({ settings, dealPercent }: { settings: HomepageSettings; dea
                 className={cn(
                   "block",
                   last
-                    ? "text-[1.5rem] leading-[1.1] sm:text-[2.25rem] lg:text-[3.75rem] lg:leading-[1.05]"
-                    : "text-[10px] text-charcoal max-lg:mb-1 max-lg:font-sans max-lg:font-semibold max-lg:tracking-[0.18em] max-lg:uppercase sm:text-xs lg:text-[3.75rem] lg:leading-[1.05]",
+                    ? big
+                    : cn(
+                        "text-[10px] text-charcoal max-lg:mb-1 max-lg:font-sans max-lg:font-semibold max-lg:tracking-[0.18em] max-lg:uppercase sm:text-xs",
+                        long ? "lg:text-[2.75rem] lg:leading-[1.1]" : "lg:text-[3.75rem] lg:leading-[1.05]"
+                      ),
                   last && (lines.length > 1 ? "text-gold-display" : "text-charcoal")
                 )}
               >
@@ -77,7 +96,7 @@ async function Hero({ settings, dealPercent }: { settings: HomepageSettings; dea
           <Button
             variant="hero"
             asChild
-            className="max-lg:h-7.5 max-lg:rounded-sm max-lg:bg-charcoal max-lg:px-3.5 max-lg:text-[11px] max-lg:font-bold max-lg:tracking-wider max-lg:uppercase max-lg:hover:bg-brand-deep"
+            className="max-lg:h-auto max-lg:min-h-7.5 max-lg:max-w-full max-lg:rounded-sm max-lg:py-1.5 max-lg:text-left max-lg:leading-tight max-lg:whitespace-normal max-lg:bg-charcoal max-lg:px-3.5 max-lg:text-[11px] max-lg:font-bold max-lg:tracking-wider max-lg:uppercase max-lg:hover:bg-brand-deep"
           >
             <Link href={settings.heroCtaHref}>
               {settings.heroCtaLabel}

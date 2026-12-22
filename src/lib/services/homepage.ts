@@ -54,6 +54,31 @@ export interface HomepageSettings {
    * order. Empty means the panel shows only its products.
    */
   flashImages: string[]
+  /*
+   * The banners' other words (Admin → Homepage). Each one is optional: ""
+   * means the storefront shows its built-in, translated text (home.* in the
+   * dictionaries), so an untouched shop reads exactly as before.
+   */
+  /** The small line over the hero headline (desktop). */
+  heroEyebrow: string
+  heroEyebrowAm: string
+  /** The handwritten note over the hero photo (desktop). */
+  heroFlourish: string
+  heroFlourishAm: string
+  /** The Big Savings banner's headline, its small line and its button. */
+  savingsTitle: string
+  savingsTitleAm: string
+  savingsText: string
+  savingsTextAm: string
+  savingsCtaLabel: string
+  savingsCtaLabelAm: string
+  /** Where the Big Savings button goes; "" means /deals. */
+  savingsCtaHref: string
+  /** The Flash Deals section's heading and its line. */
+  flashTitle: string
+  flashTitleAm: string
+  flashSubtitle: string
+  flashSubtitleAm: string
 }
 
 /** How many images the admin may give each banner. */
@@ -92,7 +117,44 @@ export const DEFAULT_HOMEPAGE_SETTINGS: HomepageSettings = {
   heroImages: [],
   savingsImage: "",
   flashImages: [],
+  heroEyebrow: "",
+  heroEyebrowAm: "",
+  heroFlourish: "",
+  heroFlourishAm: "",
+  savingsTitle: "",
+  savingsTitleAm: "",
+  savingsText: "",
+  savingsTextAm: "",
+  savingsCtaLabel: "",
+  savingsCtaLabelAm: "",
+  savingsCtaHref: "",
+  flashTitle: "",
+  flashTitleAm: "",
+  flashSubtitle: "",
+  flashSubtitleAm: "",
 }
+
+/**
+ * The optional banner texts: stored only when the admin filled them in, and
+ * read back as "" (the built-in text) when absent.
+ */
+const OPTIONAL_KEYS = new Set([
+  "hero_eyebrow",
+  "hero_eyebrow_am",
+  "flourish",
+  "flourish_am",
+  "savings_title",
+  "savings_title_am",
+  "savings_text",
+  "savings_text_am",
+  "savings_cta_label",
+  "savings_cta_label_am",
+  "savings_cta_href",
+  "flash_title",
+  "flash_title_am",
+  "flash_subtitle",
+  "flash_subtitle_am",
+])
 
 export type HomepageContentValue = string | string[] | undefined
 
@@ -152,6 +214,21 @@ export function settingsFromSections(rows: HomepageSectionRow[]): HomepageSettin
     heroImages: readUrls(hero.images, BANNER_IMAGE_LIMITS.hero),
     savingsImage: readString(promo.savings_image, "").trim(),
     flashImages: readUrls(promo.flash_images, BANNER_IMAGE_LIMITS.flash),
+    heroEyebrow: readString(hero.hero_eyebrow, ""),
+    heroEyebrowAm: readString(hero.hero_eyebrow_am, ""),
+    heroFlourish: readString(hero.flourish, ""),
+    heroFlourishAm: readString(hero.flourish_am, ""),
+    savingsTitle: readString(promo.savings_title, ""),
+    savingsTitleAm: readString(promo.savings_title_am, ""),
+    savingsText: readString(promo.savings_text, ""),
+    savingsTextAm: readString(promo.savings_text_am, ""),
+    savingsCtaLabel: readString(promo.savings_cta_label, ""),
+    savingsCtaLabelAm: readString(promo.savings_cta_label_am, ""),
+    savingsCtaHref: readString(promo.savings_cta_href, ""),
+    flashTitle: readString(promo.flash_title, ""),
+    flashTitleAm: readString(promo.flash_title_am, ""),
+    flashSubtitle: readString(promo.flash_subtitle, ""),
+    flashSubtitleAm: readString(promo.flash_subtitle_am, ""),
   }
 }
 
@@ -164,6 +241,7 @@ function withoutEmpty(content: Record<string, HomepageContentValue>): Record<str
     Object.entries(content).filter(([key, value]) => {
       if (value === undefined) return false
       if (Array.isArray(value)) return value.length > 0
+      if (typeof value === "string" && OPTIONAL_KEYS.has(key) && value.trim() === "") return false
       return !((key.endsWith("_am") || key === "ends_at" || key === "savings_image") && value === "")
     })
   )
@@ -186,6 +264,10 @@ export function sectionsFromSettings(s: HomepageSettings): HomepageSectionRow[] 
         secondary_cta_label_am: s.heroSecondaryCtaLabelAm,
         secondary_cta_href: s.heroSecondaryCtaHref,
         images: clean(s.heroImages, BANNER_IMAGE_LIMITS.hero),
+        hero_eyebrow: s.heroEyebrow,
+        hero_eyebrow_am: s.heroEyebrowAm,
+        flourish: s.heroFlourish,
+        flourish_am: s.heroFlourishAm,
       }),
     },
     {
@@ -204,6 +286,17 @@ export function sectionsFromSettings(s: HomepageSettings): HomepageSectionRow[] 
         images: clean(s.promoImages, BANNER_IMAGE_LIMITS.promo),
         savings_image: s.savingsImage.trim(),
         flash_images: clean(s.flashImages, BANNER_IMAGE_LIMITS.flash),
+        savings_title: s.savingsTitle,
+        savings_title_am: s.savingsTitleAm,
+        savings_text: s.savingsText,
+        savings_text_am: s.savingsTextAm,
+        savings_cta_label: s.savingsCtaLabel,
+        savings_cta_label_am: s.savingsCtaLabelAm,
+        savings_cta_href: s.savingsCtaHref,
+        flash_title: s.flashTitle,
+        flash_title_am: s.flashTitleAm,
+        flash_subtitle: s.flashSubtitle,
+        flash_subtitle_am: s.flashSubtitleAm,
       }),
     },
   ]
@@ -249,18 +342,53 @@ export function fillDealTokens(s: HomepageSettings, maxDiscountPercent: number):
   return { ...s, promoHeadline: fill(s.promoHeadline), promoSubtext: fill(s.promoSubtext) }
 }
 
+// Every banner button draws its own arrow icon, so an arrow the admin typed
+// at the end of a label ("Shop Christmas Deals →") would show twice.
+const TRAILING_ARROWS = /(\s*(→|->|⟶|➜|➔|»|›|>))+\s*$/u
+
+/** A button label without the arrow(s) typed at its end. */
+export function buttonLabel(label: string): string {
+  return label.replace(TRAILING_ARROWS, "").trim()
+}
+
 // The copy the storefront should show right now: the English fields hold the
 // text for the visitor's language, so Hero and PromoBanner stay language-blind.
+// The optional banner texts stay "" when neither language was filled in, so
+// the components fall back to their built-in text.
 export function localizeHomepage(s: HomepageSettings, locale: Locale): HomepageSettings {
+  const pick = (en: string, am: string) => pickLocale(locale, en, am).trim()
   return {
     ...s,
     heroHeadline: pickLocale(locale, s.heroHeadline, s.heroHeadlineAm),
     heroSubtext: pickLocale(locale, s.heroSubtext, s.heroSubtextAm),
-    heroCtaLabel: pickLocale(locale, s.heroCtaLabel, s.heroCtaLabelAm),
-    heroSecondaryCtaLabel: pickLocale(locale, s.heroSecondaryCtaLabel, s.heroSecondaryCtaLabelAm),
+    heroCtaLabel: buttonLabel(pickLocale(locale, s.heroCtaLabel, s.heroCtaLabelAm)),
+    heroSecondaryCtaLabel: buttonLabel(pickLocale(locale, s.heroSecondaryCtaLabel, s.heroSecondaryCtaLabelAm)),
     promoEyebrow: pickLocale(locale, s.promoEyebrow, s.promoEyebrowAm),
     promoHeadline: pickLocale(locale, s.promoHeadline, s.promoHeadlineAm),
     promoSubtext: pickLocale(locale, s.promoSubtext, s.promoSubtextAm),
-    promoCtaLabel: pickLocale(locale, s.promoCtaLabel, s.promoCtaLabelAm),
+    promoCtaLabel: buttonLabel(pickLocale(locale, s.promoCtaLabel, s.promoCtaLabelAm)),
+    heroEyebrow: pick(s.heroEyebrow, s.heroEyebrowAm),
+    heroFlourish: pick(s.heroFlourish, s.heroFlourishAm),
+    savingsTitle: pick(s.savingsTitle, s.savingsTitleAm),
+    savingsText: pick(s.savingsText, s.savingsTextAm),
+    savingsCtaLabel: buttonLabel(pick(s.savingsCtaLabel, s.savingsCtaLabelAm)),
+    savingsCtaHref: s.savingsCtaHref.trim(),
+    flashTitle: pick(s.flashTitle, s.flashTitleAm),
+    flashSubtitle: pick(s.flashSubtitle, s.flashSubtitleAm),
   }
+}
+
+/**
+ * How big the hero headline is drawn. The design's headline is two short
+ * lines ("Modern Shopping. / Made for Ethiopia."); a long line at that size
+ * fills three or four lines on desktop and spills out of the phone card, so
+ * a long headline is drawn a size smaller. Capitals are wider than small
+ * letters, so they count for more.
+ */
+export type HeadlineSize = "regular" | "long"
+
+export function headlineSize(lines: string[]): HeadlineSize {
+  const width = (line: string) =>
+    [...line.trim()].reduce((sum, ch) => sum + (ch !== ch.toLowerCase() ? 1.3 : 1), 0)
+  return lines.some((line) => width(line) > 20) ? "long" : "regular"
 }

@@ -136,7 +136,11 @@ screen reader.
   bucket: up to 5 hero slideshow photos, up to 5 discount popup banners, up to
   3 wide banners at the top of the Flash Deals section (they link to `/deals`)
   and 1 Big Savings banner photo. Leave any of them empty to use the default
-  photos (Flash Deals then shows only its products). No migration is needed:
+  photos (Flash Deals then shows only its products). The banners' words are
+  editable too, in English and Amharic: the hero's eyebrow and handwritten
+  note, the Flash Deals heading and line, and the Big Savings headline, line,
+  button label and link (the "Up to N% OFF" figure is always the real one).
+  Leave a text empty to use the built-in one. No migration is needed:
   they live in the existing `homepage_sections` rows. In
   the deals headline or subtext, write `{maxDiscount}` and the storefront
   replaces it with the biggest discount among products actually on sale ("Up to

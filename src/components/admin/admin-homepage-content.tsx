@@ -97,7 +97,12 @@ function AdminHomepageContent() {
             label={t("admin.homepage.secondaryLink")}
             registration={register("heroSecondaryCtaHref")}
           />
+          <FormField id="heroEyebrow" label={en(t("admin.homepage.eyebrow"))} registration={register("heroEyebrow")} />
+          <FormField id="heroEyebrowAm" label={am(t("admin.homepage.eyebrow"))} registration={register("heroEyebrowAm")} />
+          <FormField id="heroFlourish" label={en(t("admin.homepage.flourish"))} registration={register("heroFlourish")} />
+          <FormField id="heroFlourishAm" label={am(t("admin.homepage.flourish"))} registration={register("heroFlourishAm")} />
         </div>
+        <p className="text-xs leading-relaxed text-muted-text">{t("admin.homepage.heroTextHint")}</p>
         <div className="border-t border-border pt-4">
           <Controller
             name="heroImages"
@@ -164,6 +169,18 @@ function AdminHomepageContent() {
           <h2 className="font-medium text-charcoal">{t("admin.homepage.saleBanners")}</h2>
           <p className="text-xs leading-relaxed text-muted-text">{t("admin.homepage.saleBannersHint")}</p>
         </div>
+        <div className="space-y-3">
+          <div className="space-y-1">
+            <h3 className="text-sm font-medium text-charcoal">{t("admin.homepage.flashText")}</h3>
+            <p className="text-xs leading-relaxed text-muted-text">{t("admin.homepage.bannerTextHint")}</p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField id="flashTitle" label={en(t("admin.homepage.headline"))} registration={register("flashTitle")} />
+            <FormField id="flashTitleAm" label={am(t("admin.homepage.headline"))} registration={register("flashTitleAm")} />
+            <FormField id="flashSubtitle" label={en(t("admin.homepage.subtext"))} registration={register("flashSubtitle")} />
+            <FormField id="flashSubtitleAm" label={am(t("admin.homepage.subtext"))} registration={register("flashSubtitleAm")} />
+          </div>
+        </div>
         <Controller
           name="flashImages"
           control={control}
@@ -184,6 +201,21 @@ function AdminHomepageContent() {
               />
             )}
           />
+        </div>
+        <div className="space-y-3">
+          <div className="space-y-1">
+            <h3 className="text-sm font-medium text-charcoal">{t("admin.homepage.savingsText")}</h3>
+            <p className="text-xs leading-relaxed text-muted-text">{t("admin.homepage.savingsTextHint")}</p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField id="savingsTitle" label={en(t("admin.homepage.headline"))} registration={register("savingsTitle")} />
+            <FormField id="savingsTitleAm" label={am(t("admin.homepage.headline"))} registration={register("savingsTitleAm")} />
+            <FormField id="savingsText" label={en(t("admin.homepage.subtext"))} registration={register("savingsText")} />
+            <FormField id="savingsTextAm" label={am(t("admin.homepage.subtext"))} registration={register("savingsTextAm")} />
+            <FormField id="savingsCtaLabel" label={en(t("admin.homepage.buttonLabel"))} registration={register("savingsCtaLabel")} />
+            <FormField id="savingsCtaLabelAm" label={am(t("admin.homepage.buttonLabel"))} registration={register("savingsCtaLabelAm")} />
+            <FormField id="savingsCtaHref" label={t("admin.homepage.buttonLink")} registration={register("savingsCtaHref")} />
+          </div>
         </div>
       </section>
 
