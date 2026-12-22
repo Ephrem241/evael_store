@@ -6,9 +6,9 @@ import { Reveal } from "@/components/motion/reveal"
 
 function StoreCard({ store }: { store: PartnerStore }) {
   return (
-    <li className="flex w-36 shrink-0 flex-col items-center justify-center gap-1.5 rounded-card border border-border bg-surface px-3 py-3.5 text-center text-charcoal shadow-soft sm:w-44 motion-reduce:w-auto">
+    <li className="flex w-44 shrink-0 flex-col items-center justify-center gap-2 rounded-card border border-border bg-surface px-4 py-4 text-center text-charcoal shadow-soft sm:w-56 sm:py-5 motion-reduce:w-auto">
       <PartnerStoreLogo id={store.id} />
-      <span className="text-[11px] font-medium text-muted-text">{store.name}</span>
+      <span className="text-xs font-medium text-muted-text sm:text-[13px]">{store.name}</span>
     </li>
   )
 }

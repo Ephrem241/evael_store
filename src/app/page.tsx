@@ -44,7 +44,7 @@ export async function generateMetadata(): Promise<Metadata> {
 // of round icons; the promo tiles (Trending, New Arrivals, Flash Deals: two
 // real products each, every tile a way into its list); a running holiday
 // sale's banner; the Big Savings banner; Flash Deals; Pay Your Way; and
-// "For You", the whole catalogue with "View more" (the footer follows from
+// "For You", the whole catalogue, loading more as you scroll (the footer follows from
 // the layout). Phones: the hero is a card on the header's burgundy, then a
 // white sheet with the perks and the category circles, then the same
 // sections. Everything is read from the database — the copy, the categories, the
@@ -67,7 +67,7 @@ export default async function Home() {
     getFlashDeals(12),
     getHomepageSettings(),
     getRunningSaleEvents(),
-    // The For You feed's first page: the same query /api/products answers for "View more".
+    // The For You feed's first page: the same query /api/products answers as you scroll.
     getProducts({ page: 1 }),
   ])
   // A running holiday / special sale (the biggest, if several) gets its banner

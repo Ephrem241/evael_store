@@ -3,7 +3,7 @@ import type { PartnerStoreId } from "@/lib/data/partner-stores"
 const svgProps = {
   "aria-hidden": true,
   focusable: false,
-  className: "h-9 w-full max-w-[118px]",
+  className: "h-10 w-full max-w-[134px] sm:h-12 sm:max-w-[160px]",
 } as const
 
 function Wordmark({

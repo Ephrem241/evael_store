@@ -60,7 +60,6 @@ export const home: Dictionary["home"] = {
   flashViewAll: "ሁሉንም ቅናሾች ይመልከቱ",
   flashBanners: "ሁሉንም ፈጣን ቅናሾች ይመልከቱ",
   forYouTitle: "ለእርስዎ",
-  forYouMore: "ተጨማሪ ይመልከቱ",
   trustLabel: "ከእኛ ጋር መገበያየት",
   trust: {
     fastTitle: "ፈጣን ማድረስ",
