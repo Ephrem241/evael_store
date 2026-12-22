@@ -149,7 +149,13 @@ describe("homepage settings <-> stored sections", () => {
 
   it("ships a complete default set: every English text has an Amharic draft", () => {
     const d = DEFAULT_HOMEPAGE_SETTINGS
-    for (const key of Object.keys(d).filter((k) => /(Headline|Subtext|CtaLabel|Eyebrow)$/.test(k))) {
+    // The optional banner texts (heroEyebrow, savingsCtaLabel, ...) default to
+    // "" in both languages: the storefront shows its translated built-in text.
+    const texts = Object.keys(d).filter(
+      (k) => /(Headline|Subtext|CtaLabel|Eyebrow)$/.test(k) && d[k as keyof typeof d] !== ""
+    )
+    expect(texts.length).toBeGreaterThan(0)
+    for (const key of texts) {
       expect(d[(key + "Am") as keyof typeof d], `${key}Am`).toBeTruthy()
     }
   })

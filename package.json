@@ -16,8 +16,8 @@
     "check:i18n": "node --import tsx scripts/check-i18n.ts",
     "check:secrets": "node --env-file-if-exists=.env --import tsx scripts/check-secrets.ts",
     "smoke": "node --env-file-if-exists=.env --import tsx scripts/smoke.ts",
-    "test": "vitest run",
-    "test:watch": "vitest",
+    "test": "node scripts/vitest.mjs run",
+    "test:watch": "node scripts/vitest.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
