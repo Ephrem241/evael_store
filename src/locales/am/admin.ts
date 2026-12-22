@@ -502,6 +502,8 @@ export const admin: Dictionary["admin"] = {
       endsAt: "የሚያበቃው",
       timeZoneHint: "ሰዓቶቹ በአዲስ አበባ ሰዓት ናቸው።",
       active: "በርቷል",
+      image: "የባነር ምስል (አማራጭ)",
+      imageHint: "ቅናሹ በሚቆይበት ጊዜ በመነሻ ገጹ እና በቅናሾች ገጽ ላይ ባለው ባነሩ ከቅናሹ ስም አጠገብ ይታያል። ሰፊ ፎቶ የተሻለ ነው።",
       save: "ቅናሹን አስቀምጥ",
     },
   },

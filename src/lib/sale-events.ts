@@ -19,6 +19,22 @@ export interface SaleEvent {
   starts_at: string
   ends_at: string
   is_active: boolean
+  /**
+   * The banner picture (migration 0033); "" or missing means none. Optional
+   * because a database without 0033 returns rows without it.
+   */
+  image_url?: string
+}
+
+/**
+ * What to write to a sale's image_url when the admin saves it: the new URL
+ * ("" to clear), or undefined to leave the column out of the write. Left out
+ * when there is neither an image to set nor one to clear, so a database
+ * without migration 0033 (no image_url column) can still save sales.
+ */
+export function imageUrlToSave(next: string, previous?: string): string | undefined {
+  const url = next.trim()
+  return url || previous?.trim() ? url : undefined
 }
 
 /** What a product carries while a sale event lowers its price. */

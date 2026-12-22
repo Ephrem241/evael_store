@@ -522,6 +522,8 @@ export const admin = {
       endsAt: "Ends",
       timeZoneHint: "Times are Addis Ababa time.",
       active: "On",
+      image: "Banner image (optional)",
+      imageHint: "Shown beside the sale's name on its banner on the homepage and the Deals page while the sale runs. A wide photo works best.",
       save: "Save sale",
     },
   },

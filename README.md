@@ -170,7 +170,9 @@ screen reader.
   price), the product page counts down, and checkout charges the sale price —
   `place_order` works it out in the database, never the browser. Where two
   sales overlap, a product gets the bigger discount. A sale can be switched off
-  at any time.
+  at any time. Each sale can have an optional banner image (stored in the
+  `banners` bucket, needs migration `0033`), shown beside its name on the
+  banner.
 - **Deals countdown** — Admin → Homepage → "Offer ends". While that moment is
   in the future the banner shows a live countdown; leave it empty for none. A
   countdown is never invented.
@@ -230,7 +232,7 @@ The site is built for Vercel + Supabase. Do these in order; each step says where
 
 ### 1. Supabase project
 
-1. **Database.** Apply `supabase/migrations/0001` … `0032` in order (or
+1. **Database.** Apply `supabase/migrations/0001` … `0033` in order (or
    `supabase/combined-migration.sql`, which holds `0001` … `0017`, then the
    later files one by one). `0017` is the production hardening from the
    advisors' report (see [Security](#security)); `0024` and `0025` are the

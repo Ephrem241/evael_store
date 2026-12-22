@@ -4,6 +4,7 @@ import {
   applySaleEvents,
   bestEventFor,
   fromAddisInput,
+  imageUrlToSave,
   msUntil,
   runningEvents,
   salePrice,
@@ -122,5 +123,21 @@ describe("msUntil", () => {
     expect(msUntil("2027-01-06T12:00:05.000Z", NOW)).toBe(5000)
     expect(msUntil("2027-01-06T11:00:00.000Z", NOW)).toBe(0)
     expect(msUntil("nonsense", NOW)).toBe(0)
+  })
+})
+
+describe("imageUrlToSave", () => {
+  it("writes a new image, trimmed", () => {
+    expect(imageUrlToSave(" https://example.com/genna.webp ")).toBe("https://example.com/genna.webp")
+    expect(imageUrlToSave("https://example.com/new.webp", "https://example.com/old.webp")).toBe("https://example.com/new.webp")
+  })
+
+  it("clears an image the sale had", () => {
+    expect(imageUrlToSave("", "https://example.com/old.webp")).toBe("")
+  })
+
+  it("leaves the column out when there is nothing to set or clear (works without migration 0033)", () => {
+    expect(imageUrlToSave("")).toBeUndefined()
+    expect(imageUrlToSave("  ", "")).toBeUndefined()
   })
 })

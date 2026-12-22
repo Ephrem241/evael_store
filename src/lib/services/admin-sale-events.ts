@@ -19,6 +19,11 @@ export interface SaleEventFormValues {
   starts_at: string
   ends_at: string
   is_active: boolean
+  /**
+   * The banner image URL; "" removes it. Left undefined, the column is not
+   * written at all, so a database without migration 0033 can still save sales.
+   */
+  image_url?: string
 }
 
 type Result<T = undefined> = { success: true; data: T } | { success: false; error: string }
@@ -40,6 +45,7 @@ function columns(input: SaleEventFormValues) {
     starts_at: input.starts_at,
     ends_at: input.ends_at,
     is_active: input.is_active,
+    ...(input.image_url === undefined ? {} : { image_url: input.image_url.trim() }),
   }
 }
 

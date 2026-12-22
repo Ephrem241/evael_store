@@ -16,7 +16,7 @@ import {
   updateSaleEvent,
   type SaleEventFormValues,
 } from "@/lib/services/admin-sale-events"
-import { fromAddisInput, saleStatus, toAddisInput, type SaleEvent, type SaleStatus } from "@/lib/sale-events"
+import { fromAddisInput, imageUrlToSave, saleStatus, toAddisInput, type SaleEvent, type SaleStatus } from "@/lib/sale-events"
 import { formatOrderDateTime } from "@/lib/date"
 import { SaleEventForm } from "@/components/admin/sale-event-form"
 import type { SaleEventValues } from "@/components/admin/sale-event-schema"
@@ -44,12 +44,15 @@ function toFormValues(event?: SaleEvent): SaleEventValues {
     starts_at: toAddisInput(event?.starts_at ?? new Date().toISOString()),
     ends_at: event ? toAddisInput(event.ends_at) : "",
     is_active: event?.is_active ?? true,
+    image_url: event?.image_url ?? "",
   }
 }
 
-function toInput(values: SaleEventValues): SaleEventFormValues {
+// `previous` is the event being edited, if any (see imageUrlToSave).
+function toInput(values: SaleEventValues, previous?: SaleEvent): SaleEventFormValues {
   return {
     ...values,
+    image_url: imageUrlToSave(values.image_url, previous?.image_url),
     category_id: values.category_id || null,
     starts_at: fromAddisInput(values.starts_at),
     ends_at: fromAddisInput(values.ends_at),
@@ -84,7 +87,7 @@ function AdminSalesContent() {
   }
 
   async function handleSubmit(values: SaleEventValues) {
-    const input = toInput(values)
+    const input = toInput(values, editing ?? undefined)
     const result = editing ? await updateSaleEvent(editing.id, input) : await createSaleEvent(input)
     if (!result.success) {
       toast.error(result.error)

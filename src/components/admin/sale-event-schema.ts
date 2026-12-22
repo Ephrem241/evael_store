@@ -29,6 +29,8 @@ export const saleEventSchema = z
     starts_at: z.string().refine((v) => fromAddisInput(v) !== "", { error: () => translate("admin.validation.saleDate") }),
     ends_at: z.string().refine((v) => fromAddisInput(v) !== "", { error: () => translate("admin.validation.saleDate") }),
     is_active: z.boolean(),
+    // An uploaded banner URL, or "" for none.
+    image_url: z.string().trim().max(500),
   })
   .refine((v) => !fromAddisInput(v.starts_at) || !fromAddisInput(v.ends_at) || fromAddisInput(v.ends_at) > fromAddisInput(v.starts_at), {
     path: ["ends_at"],

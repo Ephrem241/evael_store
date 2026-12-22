@@ -10,6 +10,7 @@ import { MAX_DISCOUNT_PERCENT } from "@/lib/discount"
 import { SALE_PRESETS } from "@/lib/data/sale-presets"
 import { saleEventSchema, type SaleEventValues } from "@/components/admin/sale-event-schema"
 import { FormField } from "@/components/forms/form-field"
+import { ImageUploadField } from "@/components/admin/image-upload-field"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
 import { Button } from "@/components/ui/button"
@@ -144,6 +145,24 @@ function SaleEventForm({
         />
       </div>
       <p className="text-xs text-muted-text">{t("admin.sales.form.timeZoneHint")}</p>
+
+      <div className="space-y-1">
+        <Controller
+          name="image_url"
+          control={control}
+          render={({ field }) => (
+            <ImageUploadField
+              id="sale_image_url"
+              label={t("admin.sales.form.image")}
+              bucket="banners"
+              value={field.value || null}
+              onChange={(url) => field.onChange(url ?? "")}
+              error={errors.image_url?.message}
+            />
+          )}
+        />
+        <p className="text-xs text-muted-text">{t("admin.sales.form.imageHint")}</p>
+      </div>
 
       <label className="flex items-center gap-2 text-sm text-charcoal">
         <Controller
