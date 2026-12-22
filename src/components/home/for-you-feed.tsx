@@ -6,8 +6,8 @@ import { FEED_CARD_SIZES, FEED_GRID_CLASS } from "@/components/home/feed-grid"
 
 // "For You": the endless product feed that closes the home page, in the
 // marketplace style. The whole active catalogue in the shop's recommended
-// order, the first page rendered on the server and the next pages added
-// below as the shopper scrolls (for-you-more.tsx, through /api/products, the same code as
+// order, the first page rendered on the server; the next few pages are added
+// below as the shopper scrolls, then "View more" adds the rest (for-you-more.tsx, through /api/products, the same code as
 // /shop). The page size (12) fills two, three, four or six columns evenly.
 async function ForYouFeed({ first }: { first: ProductListResult }) {
   if (first.products.length === 0) return null

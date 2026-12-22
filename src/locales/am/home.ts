@@ -59,6 +59,7 @@ export const home: Dictionary["home"] = {
   flashSubtitle: "ለአጭር ጊዜ የሚቆዩ ዋጋዎች። እንዳያመልጥዎ።",
   flashViewAll: "ሁሉንም ቅናሾች ይመልከቱ",
   flashBanners: "ሁሉንም ፈጣን ቅናሾች ይመልከቱ",
+  forYouMore: "ተጨማሪ ይመልከቱ",
   forYouTitle: "ለእርስዎ",
   trustLabel: "ከእኛ ጋር መገበያየት",
   trust: {

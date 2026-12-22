@@ -76,6 +76,7 @@ export const home = {
   flashViewAll: "View All Deals",
   flashBanners: "See all flash deals",
   // The endless product feed that closes the home page, and its button.
+  forYouMore: "View more",
   forYouTitle: "For You",
   // The strip under the hero. Worded without promises the shop can't keep
   // (no "guaranteed", no delivery times).
