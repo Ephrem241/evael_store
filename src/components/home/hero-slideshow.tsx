@@ -94,7 +94,7 @@ function HeroSlideshow({
       // The band's sides match Container's, so the card lines up with the page.
       className="relative left-1/2 w-screen -translate-x-1/2 bg-brand-deep pt-1 pr-[max(1rem,env(safe-area-inset-right))] pb-4 pl-[max(1rem,env(safe-area-inset-left))] sm:pr-[max(1.5rem,env(safe-area-inset-right))] sm:pl-[max(1.5rem,env(safe-area-inset-left))] lg:bg-background lg:p-0"
     >
-      <div className="relative isolate flex aspect-[2.15/1] items-center overflow-hidden rounded-xl bg-background lg:aspect-auto lg:min-h-[480px] lg:rounded-none">
+      <div className="relative isolate flex min-h-[calc((100vw-2rem)/2.15)] items-center sm:min-h-[calc((100vw-3rem)/2.15)] overflow-hidden rounded-xl bg-background lg:aspect-auto lg:min-h-[480px] lg:rounded-none">
         {photos.map((photo, i) => (
           <Image
             key={photo.src}
@@ -123,7 +123,7 @@ function HeroSlideshow({
           {flourish}
         </p>
 
-        <Container className="py-3 lg:py-14">{children}</Container>
+        <Container className="pt-3 pb-7 lg:py-14">{children}</Container>
 
         {many && (
           <Container className="absolute inset-x-0 bottom-0.5 flex items-center justify-center gap-0.5 lg:bottom-6 lg:justify-start lg:gap-1">

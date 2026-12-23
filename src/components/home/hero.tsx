@@ -33,11 +33,11 @@ const UPLOADED_POSITION = "70% 50%"
 // photo. A one-line headline is drawn big, in the text colour. This is the
 // page's one <h1>.
 //
-// Phones keep to the left half of the card, clear of the subject: no eyebrow,
-// line or second button there. Instead, under the headline, the biggest
-// discount really on sale (`dealPercent`; none when nothing is discounted),
-// and the one button, a small black "SHOP NOW", which wraps rather than run
-// onto the photo when its label is long.
+// Phones keep to the left half of the card, clear of the subject: no eyebrow
+// or line there. Instead, under the headline, the biggest discount really on
+// sale (`dealPercent`; none when nothing is discounted), and both buttons,
+// small and in the same colours as on desktop; they wrap rather than run
+// onto the photo when a label is long.
 //
 // A long headline ("CHRISTMAS & GENNA SPECIAL OFFERS") is drawn a size
 // smaller (headlineSize), so it stays within three lines on desktop and
@@ -92,18 +92,22 @@ async function Hero({ settings, dealPercent }: { settings: HomepageSettings; dea
           </p>
         )}
         <p className="mt-5 max-w-md text-base leading-[1.55] text-charcoal/85 max-lg:hidden">{settings.heroSubtext}</p>
-        <div className="mt-2.5 flex flex-wrap gap-3 lg:mt-8">
+        <div className="mt-2.5 flex flex-wrap gap-1.5 sm:gap-3 lg:mt-8">
           <Button
             variant="hero"
             asChild
-            className="max-lg:h-auto max-lg:min-h-7.5 max-lg:max-w-full max-lg:rounded-sm max-lg:py-1.5 max-lg:text-left max-lg:leading-tight max-lg:whitespace-normal max-lg:bg-charcoal max-lg:px-3.5 max-lg:text-[11px] max-lg:font-bold max-lg:tracking-wider max-lg:uppercase max-lg:hover:bg-brand-deep"
+            className="max-lg:h-auto max-lg:min-h-7.5 max-lg:max-w-full max-lg:rounded-sm max-lg:py-1.5 max-lg:text-left max-lg:leading-tight max-lg:whitespace-normal max-lg:px-3.5 max-lg:text-[11px] max-lg:font-bold max-lg:tracking-wider max-lg:uppercase"
           >
             <Link href={settings.heroCtaHref}>
               {settings.heroCtaLabel}
               <ArrowRight aria-hidden className="max-lg:hidden" />
             </Link>
           </Button>
-          <Button variant="outline-gold" asChild className="bg-background/90 max-lg:hidden">
+          <Button
+            variant="outline-gold"
+            asChild
+            className="bg-background/90 max-lg:h-auto max-lg:min-h-7.5 max-lg:max-w-full max-lg:rounded-sm max-lg:py-1.5 max-lg:text-left max-lg:leading-tight max-lg:whitespace-normal max-lg:px-3.5 max-lg:text-[11px] max-lg:font-bold max-lg:tracking-wider max-lg:uppercase"
+          >
             <Link href={settings.heroSecondaryCtaHref}>{settings.heroSecondaryCtaLabel}</Link>
           </Button>
         </div>
