@@ -1,13 +1,25 @@
+import Image from "next/image"
+
 import { PARTNER_STORES, type PartnerStore } from "@/lib/data/partner-stores"
 import { getT } from "@/lib/i18n/server"
-import { PartnerStoreLogo } from "@/components/home/partner-store-logos"
 import { SectionHeading } from "@/components/home/section-heading"
 import { Reveal } from "@/components/motion/reveal"
 
 function StoreCard({ store }: { store: PartnerStore }) {
   return (
-    <li className="flex w-44 shrink-0 flex-col items-center justify-center gap-2 rounded-card border border-border bg-surface px-4 py-4 text-center text-charcoal shadow-soft sm:w-56 sm:py-5 motion-reduce:w-auto">
-      <PartnerStoreLogo id={store.id} />
+    <li className="flex w-44 shrink-0 flex-col items-center justify-center gap-2 rounded-card border border-border bg-surface px-4 py-4 text-center text-charcoal shadow-soft sm:w-56 sm:py-5 motion-reduce:w-auto motion-reduce:sm:w-auto">
+      {/* The store's own logo, in its own colours. The name below labels it. */}
+      <span className="relative block h-8 w-full max-w-[120px] sm:h-10 sm:max-w-[150px]">
+        <Image
+          src={`/images/partner-stores/${store.id}.svg`}
+          alt=""
+          fill
+          unoptimized
+          // Lazy loading would let cards slide into the marquee blank.
+          loading="eager"
+          className="object-contain"
+        />
+      </span>
       <span className="text-xs font-medium text-muted-text sm:text-[13px]">{store.name}</span>
     </li>
   )
@@ -28,6 +40,8 @@ async function PartnerStores() {
           subtitle={t("home.partnerStores.subtitle")}
           href="/contact"
           linkLabel={t("home.partnerStores.cta")}
+          // On phones the link goes under the text, so the title fits on one line.
+          className="max-sm:flex-col max-sm:items-start max-sm:gap-1"
         />
         <div className="group/marquee relative overflow-hidden py-1 [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)] motion-reduce:[mask-image:none]">
           <div className="flex w-max animate-partner-marquee group-hover/marquee:[animation-play-state:paused] group-focus-within/marquee:[animation-play-state:paused] motion-reduce:w-auto motion-reduce:animate-none">
