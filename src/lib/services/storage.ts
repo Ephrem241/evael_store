@@ -14,14 +14,15 @@ export const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"]
 const MAX_INPUT_BYTES = 15 * 1024 * 1024
 // Section 37: "do not upload enormous original images unnecessarily".
 const MAX_DIMENSION = 1600
-const WEBP_QUALITY = 0.85
+const IMAGE_QUALITY = 0.85
 
 export type ImageBucket = "products" | "categories" | "banners"
 
 // Downscales (never upscales) so the longest edge is at most MAX_DIMENSION,
-// and re-encodes as WebP. Done in the browser with a canvas — no native
+// and re-encodes as WebP — or as JPEG in Safari, which cannot write WebP and
+// silently hands back a PNG several times the size instead. Done in the browser with a canvas — no native
 // image library and no paid Storage transformation add-on required.
-async function resizeToWebp(file: File): Promise<Blob> {
+async function resizeForUpload(file: File): Promise<Blob> {
   const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" })
   const scale = Math.min(1, MAX_DIMENSION / Math.max(bitmap.width, bitmap.height))
   const width = Math.max(1, Math.round(bitmap.width * scale))
@@ -35,7 +36,16 @@ async function resizeToWebp(file: File): Promise<Blob> {
   context.drawImage(bitmap, 0, 0, width, height)
   bitmap.close()
 
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", WEBP_QUALITY))
+  const encode = (type: string) =>
+    new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, IMAGE_QUALITY))
+  let blob = await encode("image/webp")
+  if (blob?.type !== "image/webp") {
+    // JPEG has no transparency: put white, not black, behind see-through parts.
+    context.globalCompositeOperation = "destination-over"
+    context.fillStyle = "white"
+    context.fillRect(0, 0, width, height)
+    blob = await encode("image/jpeg")
+  }
   if (!blob) throw new Error(translate("admin.upload.processFailed"))
   return blob
 }
@@ -53,17 +63,17 @@ export async function uploadImage(
 
   let blob: Blob
   try {
-    blob = await resizeToWebp(file)
+    blob = await resizeForUpload(file)
   } catch (error) {
     return { success: false, error: error instanceof Error ? error.message : translate("admin.upload.processFailed") }
   }
 
   // A fresh random name each time: no overwriting, and a stale cached copy
   // of a replaced image can never be served under the new URL.
-  const path = `${crypto.randomUUID()}.webp`
+  const path = `${crypto.randomUUID()}.${blob.type === "image/webp" ? "webp" : "jpg"}`
   const supabase = createClient()
   const { error } = await supabase.storage.from(bucket).upload(path, blob, {
-    contentType: "image/webp",
+    contentType: blob.type,
     cacheControl: "31536000",
   })
 

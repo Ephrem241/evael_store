@@ -1,14 +1,17 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type CSSProperties } from "react"
 import Image from "next/image"
 import { cn } from "cn"
 
+import { firstImageStage, nextImageStage, type ImageStage } from "@/lib/remote-image"
+
 // Remote product and category photos live in Supabase Storage (public buckets).
-// They are pre-downscaled to max 1600px and converted to WebP on upload (storage.ts).
-// Serving them with `unoptimized` allows browsers to load them directly from Supabase's
-// public CDN, avoiding Next.js's 7-second server-side optimizer fetch timeout on
-// high-latency networks.
+// The originals are up to 1600px wide (some over 2 MB), so they go through Next's
+// image optimizer, which sends a copy the size actually shown. The optimizer gives
+// up on a slow connection to Storage after 7 seconds; when that happens the browser
+// loads the original directly instead of losing the photo. Images from any other
+// address skip the optimizer, which may not fetch them (see lib/remote-image.ts).
 
 // A tiny, isolated client leaf so ImagePlaceholder itself can stay
 // directive-free (it's called directly from Server Components today, e.g.
@@ -18,7 +21,7 @@ import { cn } from "cn"
 // serializable props cross into this boundary, never a component reference
 // or callback, so it's safe to render from either a Server or Client parent.
 // Rendered absolutely positioned OVER ImagePlaceholder's existing
-// gradient+icon fallback — on load failure this simply hides itself, letting
+// gradient+icon fallback — if the original fails too this hides itself, letting
 // the fallback underneath show through with no callback back to the parent
 // required.
 //
@@ -31,28 +34,46 @@ function RemoteProductImage({
   alt,
   sizes,
   eager = false,
+  preload = false,
   className,
+  style,
+  onSettled,
 }: {
   src: string
   alt: string
   sizes: string
   eager?: boolean
+  /** Fetch it from the page's <head>: only for the photo at the very top. */
+  preload?: boolean
   className?: string
+  style?: CSSProperties
+  /** The photo has loaded, or every way of loading it has failed. */
+  onSettled?: () => void
 }) {
-  const [failed, setFailed] = useState(false)
+  // Kept with its src, so a new photo in the same place starts afresh.
+  const [progress, setProgress] = useState<{ src: string; stage: ImageStage } | null>(null)
+  const stage = progress?.src === src ? progress.stage : firstImageStage(src)
 
-  if (failed) return null
+  if (stage === "failed") return null
 
   return (
     <Image
+      key={stage}
       src={src}
       alt={alt}
       fill
       sizes={sizes}
-      unoptimized
-      loading={eager ? "eager" : "lazy"}
-      fetchPriority={eager ? "high" : "auto"}
-      onError={() => setFailed(true)}
+      unoptimized={stage === "original"}
+      preload={preload}
+      loading={preload ? undefined : eager ? "eager" : "lazy"}
+      fetchPriority={preload ? undefined : eager ? "high" : "auto"}
+      onLoad={onSettled}
+      onError={() => {
+        const next = nextImageStage(stage)
+        setProgress({ src, stage: next })
+        if (next === "failed") onSettled?.()
+      }}
+      style={style}
       className={cn("object-cover", className)}
     />
   )

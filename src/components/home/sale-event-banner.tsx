@@ -1,4 +1,3 @@
-import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight, PartyPopper } from "lucide-react"
 import { cn } from "cn"
@@ -9,6 +8,7 @@ import { msUntil, type SaleEvent } from "@/lib/sale-events"
 import type { CategoryWithCount } from "@/lib/services/catalog"
 import { DealsCountdown } from "@/components/home/deals-countdown"
 import { Button } from "@/components/ui/button"
+import { RemoteProductImage } from "@/components/product/remote-product-image"
 
 // The banner of a running holiday / special sale (admin: /admin/sales): its
 // name, how much is off and on what, the admin's tagline, a live countdown to
@@ -50,12 +50,10 @@ async function SaleEventBanner({
     >
       {image && (
         <div className="relative aspect-[2/1] sm:aspect-[3/1] lg:order-last lg:aspect-auto">
-          <Image
+          <RemoteProductImage
             src={image}
             alt=""
-            fill
             sizes="(min-width: 1280px) 470px, (min-width: 1024px) 38vw, 100vw"
-            className="object-cover"
           />
           <div
             aria-hidden

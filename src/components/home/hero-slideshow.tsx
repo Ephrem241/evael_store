@@ -1,12 +1,12 @@
 "use client"
 
 import { useEffect, useRef, useState, type ReactNode } from "react"
-import Image from "next/image"
 import { Pause, Play } from "lucide-react"
 import { cn } from "cn"
 
 import { useT } from "@/lib/i18n/provider"
 import { Container } from "@/components/layout/container"
+import { RemoteProductImage } from "@/components/product/remote-product-image"
 
 const INTERVAL_MS = 6000
 const SWIPE_PX = 40
@@ -31,8 +31,8 @@ export interface HeroPhoto {
 // once the shopper presses pause (WCAG 2.2.2), and never starts for anyone
 // whose system asks for reduced motion. On touch screens a swipe moves to the
 // next or previous photo. The dots (bottom left under the text on desktop,
-// bottom centre on phones) jump to a photo; only the first photo is loaded
-// eagerly.
+// bottom centre on phones) jump to a photo; the first photo loads on
+// its own, and the others only start once it is done, so they don't slow it down.
 function HeroSlideshow({
   photos,
   labelledBy,
@@ -47,6 +47,7 @@ function HeroSlideshow({
 }) {
   const t = useT()
   const [index, setIndex] = useState(0)
+  const [firstSettled, setFirstSettled] = useState(false)
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
   const [stopped, setStopped] = useState(false)
@@ -95,18 +96,17 @@ function HeroSlideshow({
       className="relative left-1/2 w-screen -translate-x-1/2 bg-brand-deep pt-1 pr-[max(1rem,env(safe-area-inset-right))] pb-4 pl-[max(1rem,env(safe-area-inset-left))] sm:pr-[max(1.5rem,env(safe-area-inset-right))] sm:pl-[max(1.5rem,env(safe-area-inset-left))] lg:bg-background lg:p-0"
     >
       <div className="relative isolate flex min-h-[calc((100vw-2rem)/2.15)] items-center sm:min-h-[calc((100vw-3rem)/2.15)] overflow-hidden rounded-xl bg-background lg:aspect-auto lg:min-h-[480px] lg:rounded-none">
-        {photos.map((photo, i) => (
-          <Image
+        {photos.map((photo, i) => (i === 0 || i === index || firstSettled) && (
+          <RemoteProductImage
             key={photo.src}
             src={photo.src}
             alt=""
-            fill
             sizes="100vw"
             preload={i === 0}
-            loading={i === 0 ? undefined : "lazy"}
+            onSettled={i === 0 ? () => setFirstSettled(true) : undefined}
             style={{ objectPosition: photo.position }}
             className={cn(
-              "-z-20 object-cover transition-opacity duration-500 ease-in-out",
+              "-z-20 transition-opacity duration-500 ease-in-out",
               i === index ? "opacity-100" : "opacity-0"
             )}
           />

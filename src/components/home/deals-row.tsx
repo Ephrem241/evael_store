@@ -1,10 +1,10 @@
-import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight, Zap } from "lucide-react"
 import { cn } from "cn"
 
 import { getT } from "@/lib/i18n/server"
 import type { ProductWithCategory } from "@/lib/services/catalog"
+import { RemoteProductImage } from "@/components/product/remote-product-image"
 import { ProductCard } from "@/components/product/product-card"
 import { Reveal } from "@/components/motion/reveal"
 import { Button } from "@/components/ui/button"
@@ -72,12 +72,11 @@ async function DealsRow({
           >
             {images.map((src) => (
               <span key={src} className="relative block aspect-[3/1] overflow-hidden rounded-xl bg-brand-deep">
-                <Image
+                <RemoteProductImage
                   src={src}
                   alt=""
-                  fill
                   sizes={imageSizes}
-                  className="object-cover transition-transform duration-300 hover:scale-[1.02] motion-reduce:transition-none motion-reduce:hover:scale-100"
+                  className="transition-transform duration-300 hover:scale-[1.02] motion-reduce:transition-none motion-reduce:hover:scale-100"
                 />
               </span>
             ))}

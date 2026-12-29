@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
-import Image, { getImageProps } from "next/image"
+import { getImageProps } from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { AnimatePresence, m } from "framer-motion"
@@ -16,7 +16,9 @@ import {
   rememberDealPopupShown,
   shouldAutoOpenDealPopup,
 } from "@/lib/deal-popup"
+import { isOptimizableImage } from "@/lib/remote-image"
 import { Button } from "@/components/ui/button"
+import { RemoteProductImage } from "@/components/product/remote-product-image"
 import { countdownParts, useDealCountdown } from "@/components/home/deals-countdown"
 
 // The homepage's "limited time deal" popup: the admin's promo copy
@@ -45,18 +47,14 @@ const BANNER_INTERVAL_MS = 4500
 const DEFAULT_PHOTO_SRC = "/images/home/deals-kitchen.jpg"
 const PHOTO_SIZES = "(min-width: 640px) 456px, calc(100vw - 48px)"
 
-function isRemoteUrl(src: string): boolean {
-  return src.startsWith("http://") || src.startsWith("https://")
-}
-
 // The photo only renders once the popup opens, so it would still be loading
 // as the card appears. Fetch it a little before then (by the time the page's
-// own images are done), with the same srcset the <Image> will ask for, so the
+// own images are done), with the same srcset the image will ask for, so the
 // browser picks the same file and it is in the cache.
 function warmPhotos(srcs: string[]) {
   for (const src of srcs) {
     const img = new window.Image()
-    if (isRemoteUrl(src)) {
+    if (!isOptimizableImage(src)) {
       img.src = src
     } else {
       const { props } = getImageProps({ src, sizes: PHOTO_SIZES, alt: "", fill: true })
@@ -268,15 +266,13 @@ function DealPopup({
                       {slides.map((src, i) => {
                         const activeSlide = i === bannerIndex % slides.length
                         return (
-                          <Image
+                          <RemoteProductImage
                             key={`${src}-${i}`}
                             src={src}
                             alt={hasCustomBanners ? (i === 0 ? headline : "") : t("home.deals.imageAlt")}
-                            fill
                             sizes={PHOTO_SIZES}
-                            unoptimized={isRemoteUrl(src)}
                             className={cn(
-                              "object-cover transition-opacity duration-500",
+                              "transition-opacity duration-500",
                               hasCustomBanners ? "object-center" : "object-[45%_55%]",
                               activeSlide ? "opacity-100" : "pointer-events-none opacity-0",
                               !active && "grayscale"
