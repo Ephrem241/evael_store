@@ -42,6 +42,7 @@ async function SavingsBanner({ percent, image, copy = {} }: { percent: number; i
       >
         <div className="absolute inset-0 -z-10">
           <Image
+            unoptimized
             src={image || DEFAULT_IMAGE}
             alt=""
             fill

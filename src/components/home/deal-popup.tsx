@@ -1,7 +1,6 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
-import { getImageProps } from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { AnimatePresence, m } from "framer-motion"
@@ -16,7 +15,6 @@ import {
   rememberDealPopupShown,
   shouldAutoOpenDealPopup,
 } from "@/lib/deal-popup"
-import { isOptimizableImage } from "@/lib/remote-image"
 import { Button } from "@/components/ui/button"
 import { RemoteProductImage } from "@/components/product/remote-product-image"
 import { countdownParts, useDealCountdown } from "@/components/home/deals-countdown"
@@ -49,20 +47,9 @@ const PHOTO_SIZES = "(min-width: 640px) 456px, calc(100vw - 48px)"
 
 // The photo only renders once the popup opens, so it would still be loading
 // as the card appears. Fetch it a little before then (by the time the page's
-// own images are done), with the same srcset the image will ask for, so the
-// browser picks the same file and it is in the cache.
+// own images are done), so it is in the browser's cache.
 function warmPhotos(srcs: string[]) {
-  for (const src of srcs) {
-    const img = new window.Image()
-    if (!isOptimizableImage(src)) {
-      img.src = src
-    } else {
-      const { props } = getImageProps({ src, sizes: PHOTO_SIZES, alt: "", fill: true })
-      if (props.sizes) img.sizes = props.sizes
-      if (props.srcSet) img.srcset = props.srcSet
-      img.src = props.src
-    }
-  }
+  for (const src of srcs) new window.Image().src = src
 }
 
 interface DealPopupProps {

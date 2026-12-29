@@ -1,24 +1,63 @@
-// Which image addresses may go through Next's image optimizer, and what to try
-// when a photo fails to load. Pure, so it is unit-tested and usable anywhere.
+// Small copies of the shop's photos. Every photo in the `products` and
+// `categories` buckets has copies next to it, made on upload
+// (lib/services/storage.ts) or by `npm run images:sizes`:
+//
+//   products/<path>  ->  products/sized/320/<path>  and  products/sized/640/<path>
+//
+// The address is worked out from the photo's own, so nothing about the copies is
+// stored in the database. Pure, so the browser, the scripts and the tests share it.
 
-/** The site's own files and this project's public Storage (see next.config.ts). */
-export function isOptimizableImage(src: string, supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL): boolean {
-  if (src.startsWith("/") && !src.startsWith("//")) return true
-  if (!supabaseUrl) return false
-  try {
-    return src.startsWith(`${new URL(supabaseUrl).origin}/storage/v1/object/public/`)
-  } catch {
-    return false
-  }
+/** Also listed in next.config.ts (images.imageSizes / deviceSizes). */
+export const SMALL_COPY_WIDTHS = [320, 640] as const
+
+const SIZED_BUCKETS = ["products", "categories"]
+
+export function smallCopyPath(path: string, width: number): string {
+  return `sized/${width}/${path}`
 }
 
-/** optimized: the resized copy. original: the file itself. failed: show nothing. */
-export type ImageStage = "optimized" | "original" | "failed"
+/** Where a photo lives, if it is one that has small copies; otherwise null. */
+export function parseSizedPhoto(
+  src: string,
+  supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+): { base: string; bucket: string; path: string } | null {
+  if (!supabaseUrl) return null
+  let base: string
+  try {
+    base = `${new URL(supabaseUrl).origin}/storage/v1/object/public/`
+  } catch {
+    return null
+  }
+  if (!src.startsWith(base)) return null
+  const [bucket, ...rest] = src.slice(base.length).split("/")
+  const path = rest.join("/")
+  if (!SIZED_BUCKETS.includes(bucket) || !path || path.startsWith("sized/")) return null
+  return { base, bucket, path }
+}
+
+/** The smallest copy at least `width` wide, or the photo itself. */
+export function photoUrlForWidth(src: string, width: number, supabaseUrl?: string): string {
+  const photo = parseSizedPhoto(src, supabaseUrl)
+  const copy = SMALL_COPY_WIDTHS.find((w) => w >= width)
+  return photo && copy ? `${photo.base}${photo.bucket}/${smallCopyPath(photo.path, copy)}` : src
+}
+
+/**
+ * The size of a small copy. The SHORT side gets the target, because photos fill
+ * square tiles: a wide photo cut to 320px across would be blurry in one. Never enlarges.
+ */
+export function smallCopySize(width: number, height: number, target: number): { width: number; height: number } {
+  const scale = Math.min(1, target / Math.min(width, height))
+  return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) }
+}
+
+/** sized: small copies offered. original: the file itself. failed: show nothing. */
+export type ImageStage = "sized" | "original" | "failed"
 
 export function firstImageStage(src: string, supabaseUrl?: string): ImageStage {
-  return isOptimizableImage(src, supabaseUrl) ? "optimized" : "original"
+  return parseSizedPhoto(src, supabaseUrl) ? "sized" : "original"
 }
 
 export function nextImageStage(stage: ImageStage): ImageStage {
-  return stage === "optimized" ? "original" : "failed"
+  return stage === "sized" ? "original" : "failed"
 }

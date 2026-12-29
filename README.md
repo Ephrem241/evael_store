@@ -28,6 +28,7 @@ cp .env.example .env        # then fill in the three Supabase values
    npm run seed:catalog   # 8 categories and 32 products
    npm run seed:admin     # the first admin account (prints its password once)
    npm run seed:images    # real photos for those products and categories
+   npm run images:sizes   # small copies of those photos, for thumbnails
    ```
 
 3. **Run it:** `npm run dev` → http://localhost:3000
@@ -49,6 +50,7 @@ The service-role key is server-only. It must never be prefixed with
 | `npm run seed:catalog` | Categories and products (idempotent) |
 | `npm run seed:admin` | The first admin user |
 | `npm run seed:images` | Uploads `scripts/seed-images/` to Storage and points the rows at them (idempotent). `-- --cleanup-test-images` removes leftover `perf-test/` files |
+| `npm run images:sizes` | Makes the 320 and 640 px copies of product and category photos that lack them (admin uploads get theirs automatically). Only adds files; safe to re-run |
 
 Type-check with `npx tsc --noEmit`.
 
@@ -244,7 +246,7 @@ The site is built for Vercel + Supabase. Do these in order; each step says where
    wording is still there).
 2. **Seed** (from your computer, uses the service-role key): `npm run seed:catalog`,
    `npm run seed:admin` (prints the admin password once — **log in and change
-   it**), `npm run seed:images`.
+   it**), `npm run seed:images`, `npm run images:sizes`.
 3. **Shop details.** In `store_settings` set `contact_email`, `contact_phone`,
    `contact_address`, `support_hours`, `return_window_days`, and check
    `free_delivery_threshold` and the `delivery_fees` rows
