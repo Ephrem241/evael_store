@@ -7,10 +7,10 @@ import { cn } from "cn"
 import { firstImageStage, nextImageStage, type ImageStage } from "@/lib/remote-image"
 
 // Remote product and category photos live in Supabase Storage (public buckets).
-// The originals are up to 1600px wide (some over 2 MB), so they go through Next's
-// image optimizer, which sends a copy the size actually shown. The optimizer gives
-// up on a slow connection to Storage after 7 seconds; when that happens the browser
-// loads the original directly instead of losing the photo. Images from any other
+// The image optimizer is switched off for the whole site (see next.config.ts), so
+// these load directly, and a photo that fails is tried once more. If the optimizer
+// is switched back on, a resized copy that fails (it gives up on Storage after 7
+// seconds, or runs out of allowance) falls back to the original file. Images from any other
 // address skip the optimizer, which may not fetch them (see lib/remote-image.ts).
 
 // A tiny, isolated client leaf so ImagePlaceholder itself can stay

@@ -1,10 +1,12 @@
 import type { NextConfig } from "next";
 import path from "path";
 
-// Product and category photos live in Supabase Storage (public buckets). They
-// are served through Next's image optimizer — resized to the size actually
-// shown, converted to WebP, cached — instead of downloading the 1600px original
-// for every thumbnail. Only images from THIS project's public storage may be
+// Product and category photos live in Supabase Storage (public buckets). The
+// image optimizer is switched off (`images.unoptimized` below): on Vercel it is
+// metered, and once the allowance ran out it answered 402 and pictures went
+// missing. Browsers load the files directly; uploads are already shrunk to
+// 1600px (lib/services/storage.ts). The settings beside it only matter if it is
+// switched back on: only images from THIS project's public storage may be
 // optimized (the optimizer fetches whatever it is pointed at, so it is
 // restricted to the one place we upload to).
 //
@@ -76,6 +78,7 @@ const nextConfig: NextConfig = {
   // compilation. Server only; the browser never loads it.
   serverExternalPackages: ["@google/genai"],
   images: {
+    unoptimized: true,
     remotePatterns: supabaseOrigin ? [new URL(`${supabaseOrigin}/storage/v1/object/public/**`)] : [],
     // Uploaded files get a random name and are never overwritten (see
     // lib/services/storage.ts), so a cached optimized copy can't go stale.
