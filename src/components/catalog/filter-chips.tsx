@@ -1,10 +1,10 @@
-import Link from "next/link"
 
 import { pickLocale } from "@/lib/i18n/content"
 import { getT } from "@/lib/i18n/server"
 import { priceBucketLabel, type FilterFacets, type PriceBucketId } from "@/lib/services/catalog"
 import { buildFilterUrl, type FilterValues, type RawParams } from "@/components/catalog/listing-url"
 import { Chip } from "@/components/ui/chip"
+import { IntentLink as Link } from "@/components/ui/intent-link"
 
 interface QuickChip {
   key: string

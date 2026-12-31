@@ -9,6 +9,7 @@ import { getDeliveryFee } from "@/lib/services/delivery"
 import { getPaymentProvider } from "@/lib/services/payment"
 import { toOrderRecord } from "@/lib/services/orders"
 import { requestEmailDispatch } from "@/lib/services/email-ping"
+import { refreshShop } from "@/lib/services/shop-refresh"
 import type { OrderDeliveryAddress, OrderRecord, PaymentMethodId } from "@/lib/types/orders"
 
 export interface PlaceOrderInput {
@@ -112,5 +113,7 @@ async function submitOrder(input: PlaceOrderInput): Promise<PlaceOrderResult> {
   // The confirmation (and the owner's alert) were queued by the database with
   // the order; this sends them now, in the shopper's language.
   requestEmailDispatch({ orderId: orderRow.id, locale: getActiveLocale() })
+  // The order took stock: listings must show it. The shopper doesn't wait for it.
+  void refreshShop()
   return { success: true, order }
 }

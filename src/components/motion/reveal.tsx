@@ -1,32 +1,43 @@
 "use client"
 
-import type { ReactNode } from "react"
-import { m } from "framer-motion"
+import { useEffect, useRef, useState, type ReactNode } from "react"
+import { cn } from "cn"
 
-// A quiet fade-and-rise as a section scrolls into view (about 400ms, once).
-// It is only used below the fold: anything above it (the hero) must be visible
-// immediately, so it uses plain CSS animation instead. Uses the lightweight
-// `m` component — the animation features are loaded once by MotionProvider —
-// and MotionConfig there turns the movement off for anyone who asked their
-// system for reduced motion.
-export function Reveal({
-  children,
-  className,
-  delay = 0,
-}: {
-  children: ReactNode
-  className?: string
-  delay?: number
-}) {
+// A quiet fade-and-rise as a section scrolls into view (400ms, once). It is only
+// used below the fold: anything above it (the hero) must be visible immediately,
+// so it uses plain CSS animation instead. A CSS transition started by an
+// IntersectionObserver, so that no page has to download an animation library for
+// it. Anyone who asked their system for reduced motion gets the fade without the
+// movement.
+export function Reveal({ children, className }: { children: ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [shown, setShown] = useState(false)
+
+  useEffect(() => {
+    const element = ref.current
+    if (!element) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return
+        setShown(true)
+        observer.disconnect()
+      },
+      { rootMargin: "0px 0px -60px 0px" }
+    )
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+
   return (
-    <m.div
-      className={className}
-      initial={{ opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "0px 0px -60px 0px" }}
-      transition={{ duration: 0.4, delay, ease: [0.22, 1, 0.36, 1] }}
+    <div
+      ref={ref}
+      className={cn(
+        "transition-[opacity,translate] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)]",
+        !shown && "translate-y-[18px] opacity-0 motion-reduce:translate-none",
+        className
+      )}
     >
       {children}
-    </m.div>
+    </div>
   )
 }

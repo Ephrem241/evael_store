@@ -1,7 +1,6 @@
 "use client"
 
 import { useState } from "react"
-import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Pencil, ShoppingCart } from "lucide-react"
 
@@ -15,6 +14,7 @@ import { QuantitySelector } from "@/components/product/quantity-selector"
 import { MobilePurchaseBar } from "@/components/product/mobile-purchase-bar"
 import { SizeSelector } from "@/components/product/size-selector"
 import { availableStock, hasSizes } from "@/lib/product-sizes"
+import { IntentLink as Link } from "@/components/ui/intent-link"
 
 // The buy box: the quantity stepper beside a wide Add to Cart; on desktop an
 // outline Buy Now follows, on phones and tablets Buy Now is the bar pinned to

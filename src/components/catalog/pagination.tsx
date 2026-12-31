@@ -1,8 +1,8 @@
-import Link from "next/link"
 import { cn } from "cn"
 
 import { getT } from "@/lib/i18n/server"
 import { buildPageUrl, type RawParams } from "@/components/catalog/listing-url"
+import { IntentLink as Link } from "@/components/ui/intent-link"
 
 function PageLink({
   page,

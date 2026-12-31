@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/client"
+import { refreshShop, thenRefreshShop } from "@/lib/services/shop-refresh"
 import { translateDbError } from "@/lib/i18n/db-errors"
 import { translate } from "@/lib/i18n/translate"
 import { ORDER_STATUSES } from "@/lib/order-status"
@@ -93,6 +94,8 @@ export async function updateOrderStatus(
   // The database queued the customer's status email (confirmed, shipped,
   // delivered, cancelled; migration 0019); send it now.
   requestEmailDispatch()
+  // Cancelling put its items back in stock.
+  if (nextStatus === "cancelled") await refreshShop()
   return { success: true, order: toOrderRecord(data[0] as OrderRow) }
 }
 
@@ -100,7 +103,11 @@ export type DeleteOrderResult = { success: true } | { success: false; error: str
 
 // Admin-only (RLS: orders_admin_delete, migration 0032). Open orders restore
 // their stock in a BEFORE DELETE trigger before order_items cascades.
-export async function deleteOrder(orderId: string): Promise<DeleteOrderResult> {
+export function deleteOrder(orderId: string): Promise<DeleteOrderResult> {
+  return thenRefreshShop(writeDeleteOrder(orderId))
+}
+
+async function writeDeleteOrder(orderId: string): Promise<DeleteOrderResult> {
   const { data, error } = await createClient().from("orders").delete().eq("id", orderId).select("id")
   if (error) return { success: false, error: translateDbError(error.message) }
   if (!data || data.length === 0) {

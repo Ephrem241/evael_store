@@ -1,7 +1,6 @@
 "use client"
 
 import { useState } from "react"
-import Link from "next/link"
 import { ArrowRight, Eye } from "lucide-react"
 import { cn } from "cn"
 
@@ -18,6 +17,7 @@ import { FavoriteButton } from "@/components/product/favorite-button"
 import { DiscountBadge } from "@/components/product/discount-badge"
 import { Price } from "@/components/product/price"
 import { Rating } from "@/components/product/rating"
+import { IntentLink as Link } from "@/components/ui/intent-link"
 
 type State = { status: "idle" | "loading" | "missing" } | { status: "ready"; product: ProductWithCategory }
 
@@ -68,30 +68,33 @@ function QuickViewButton({
         {t("product.quickView.label")}
       </button>
 
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-h-[90dvh] gap-0 overflow-y-auto rounded-hero p-0 sm:max-w-3xl">
-          {state.status === "ready" ? (
-            <QuickViewBody product={state.product} />
-          ) : state.status === "missing" ? (
-            <div className="space-y-2 p-8 text-center">
-              <DialogTitle className="text-lg font-bold">{t("product.quickView.unavailable")}</DialogTitle>
-              <DialogDescription>{productName}</DialogDescription>
-            </div>
-          ) : (
-            <div aria-busy className="grid gap-6 p-5 sm:grid-cols-2 sm:p-6">
-              <DialogTitle className="sr-only">{productName}</DialogTitle>
-              <Skeleton className="aspect-square w-full rounded-card" />
-              <div className="space-y-3 pt-2">
-                <Skeleton className="h-3 w-1/4" />
-                <Skeleton className="h-7 w-4/5" />
-                <Skeleton className="h-6 w-1/3" />
-                <Skeleton className="h-16 w-full" />
-                <Skeleton className="h-11 w-full rounded-xl" />
+      {/* Every card has this button, so the dialog itself only exists once opened. */}
+      {state.status !== "idle" && (
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogContent className="max-h-[90dvh] gap-0 overflow-y-auto rounded-hero p-0 sm:max-w-3xl">
+            {state.status === "ready" ? (
+              <QuickViewBody product={state.product} />
+            ) : state.status === "missing" ? (
+              <div className="space-y-2 p-8 text-center">
+                <DialogTitle className="text-lg font-bold">{t("product.quickView.unavailable")}</DialogTitle>
+                <DialogDescription>{productName}</DialogDescription>
               </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+            ) : (
+              <div aria-busy className="grid gap-6 p-5 sm:grid-cols-2 sm:p-6">
+                <DialogTitle className="sr-only">{productName}</DialogTitle>
+                <Skeleton className="aspect-square w-full rounded-card" />
+                <div className="space-y-3 pt-2">
+                  <Skeleton className="h-3 w-1/4" />
+                  <Skeleton className="h-7 w-4/5" />
+                  <Skeleton className="h-6 w-1/3" />
+                  <Skeleton className="h-16 w-full" />
+                  <Skeleton className="h-11 w-full rounded-xl" />
+                </div>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
+      )}
     </>
   )
 }

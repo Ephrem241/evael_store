@@ -51,7 +51,7 @@ live orders.
 | `src/lib/supabase/` | `client.ts` for the browser, `server.ts` for the server |
 | `src/lib/email/`, `src/lib/ai/` | Resend email outbox and the Gemini assistant |
 | `src/proxy.ts` | Next 16's replacement for `middleware.ts`: protects `/account`, `/checkout`, `/orders`, `/order` and `/admin` on the server, and handles `?lang=` |
-| `supabase/migrations/` | Numbered SQL migrations (`0001` to `0033`) |
+| `supabase/migrations/` | Numbered SQL migrations (`0001` to `0034`) |
 | `scripts/` | Seed scripts, the i18n checker, the secrets checker and the smoke test |
 | `e2e/` | Playwright specs. `e2e/support/` holds the setup, teardown and safety rules |
 | `docs/design/` | Redesign specs and mockups |
@@ -64,6 +64,15 @@ live orders.
 - Keep pure logic (pricing, filters, mappers) out of files that import
   `next/headers` or a Supabase client, so client components can still import it
   and it stays unit-testable.
+- Public server reads (listings, settings) go through `cachedRead`
+  (`src/lib/shop-cache.ts`). Any new write that changes what shoppers see must
+  call `refreshShop` or `thenRefreshShop` (`src/lib/services/shop-refresh.ts`).
+- Listings are filtered, sorted and paged by `catalog_products` and
+  `catalog_facets` (migration `0034`); `catalog.ts` holds the same rules for a
+  database without it. Change both together.
+- In shop components, import `IntentLink as Link` from
+  `src/components/ui/intent-link.tsx`, not `next/link`, so pages aren't fetched
+  for every link on screen.
 - The database decides order prices, delivery fees, stock and payment status in
   `place_order`. Never trust or compute those totals in the browser for
   anything that gets saved.
@@ -78,7 +87,7 @@ live orders.
   `use-require-admin` hook in the browser is a backup. Keep all three.
 
 **Database changes**
-- Add a new numbered file in `supabase/migrations/` (the next one is `0034_...`).
+- Add a new numbered file in `supabase/migrations/` (the next one is `0035_...`).
   Never edit a migration that has already shipped.
 - Make migrations safe to re-run where you can, and make copy updates
   conditional on the old wording, as `0024` and `0025` do.

@@ -1,6 +1,8 @@
+import { existsSync } from "node:fs"
+import path from "node:path"
 import { describe, expect, it } from "vitest"
 
-import { firstImageStage, nextImageStage, parseSizedPhoto, photoUrlForWidth, smallCopySize } from "./remote-image"
+import { BUILT_IN_COPIES, builtInCopyPath, firstImageStage, nextImageStage, parseSizedPhoto, photoUrlForWidth, smallCopySize } from "./remote-image"
 
 const SUPABASE = "https://shop.supabase.co"
 const PUBLIC = `${SUPABASE}/storage/v1/object/public`
@@ -22,7 +24,7 @@ describe("photoUrlForWidth", () => {
 
   it("leaves every other address alone", () => {
     for (const src of [
-      "/images/home/deals-tile.jpg",
+      "/images/home/deals-kitchen.jpg",
       "https://example.com/a.jpg",
       `${PUBLIC}/banners/a.webp`,
       `${PUBLIC}/products/sized/320/a.webp`,
@@ -32,6 +34,25 @@ describe("photoUrlForWidth", () => {
     }
     expect(parseSizedPhoto(`${PUBLIC}/products/a.webp`, "")).toBeNull()
     expect(parseSizedPhoto(`${PUBLIC}/products/a.webp`, "not a url")).toBeNull()
+  })
+})
+
+describe("the site's own photos", () => {
+  it("picks the smallest copy that is wide enough, else the photo itself", () => {
+    const src = "/images/home/deals-tile.jpg"
+    expect(photoUrlForWidth(src, 320)).toBe("/images/home/sized/320/deals-tile.webp")
+    expect(photoUrlForWidth(src, 640)).toBe("/images/home/sized/640/deals-tile.webp")
+    expect(photoUrlForWidth(src, 960)).toBe(src)
+    expect(firstImageStage(src)).toBe("sized")
+  })
+
+  it("has every copy it offers", () => {
+    for (const [src, widths] of Object.entries(BUILT_IN_COPIES)) {
+      for (const width of widths) {
+        const file = path.join("public", builtInCopyPath(src, width))
+        expect(existsSync(file), file).toBe(true)
+      }
+    }
   })
 })
 

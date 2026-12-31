@@ -1,6 +1,7 @@
 import type { PostgrestError } from "@supabase/supabase-js"
 
 import { createClient } from "@/lib/supabase/client"
+import { thenRefreshShop } from "@/lib/services/shop-refresh"
 import { translate } from "@/lib/i18n/translate"
 import type { Product } from "@/lib/data/products"
 import type { Category } from "@/lib/data/categories"
@@ -210,7 +211,11 @@ function productColumns(input: ProductFormValues) {
   }
 }
 
-export async function createProduct(input: ProductFormValues): Promise<Result<Product>> {
+export function createProduct(input: ProductFormValues): Promise<Result<Product>> {
+  return thenRefreshShop(writeCreateProduct(input))
+}
+
+async function writeCreateProduct(input: ProductFormValues): Promise<Result<Product>> {
   if (!isValidSlug(input.slug.trim())) {
     return fail(translate("admin.errors.slugInvalid"))
   }
@@ -230,7 +235,11 @@ export async function createProduct(input: ProductFormValues): Promise<Result<Pr
   return ok(withSizes(withImages(data as ProductRow, imageUrls), sizes))
 }
 
-export async function updateProduct(id: string, input: ProductFormValues): Promise<Result<Product>> {
+export function updateProduct(id: string, input: ProductFormValues): Promise<Result<Product>> {
+  return thenRefreshShop(writeUpdateProduct(id, input))
+}
+
+async function writeUpdateProduct(id: string, input: ProductFormValues): Promise<Result<Product>> {
   if (!isValidSlug(input.slug.trim())) {
     return fail(translate("admin.errors.slugInvalid"))
   }
@@ -254,7 +263,11 @@ export async function updateProduct(id: string, input: ProductFormValues): Promi
 // No blocking guard: order line items are point-in-time snapshots whose
 // product link is ON DELETE SET NULL, and cart lines / favorites / images
 // cascade — deleting a product never corrupts existing orders.
-export async function deleteProduct(id: string): Promise<Result> {
+export function deleteProduct(id: string): Promise<Result> {
+  return thenRefreshShop(writeDeleteProduct(id))
+}
+
+async function writeDeleteProduct(id: string): Promise<Result> {
   const { data, error } = await createClient().from("products").delete().eq("id", id).select("id")
   if (error) return fail(describe(error, "product"))
   if (!data || data.length === 0) return fail(noPermission())
@@ -265,7 +278,11 @@ type QuickChanges = Partial<
   Pick<Product, "category_id" | "is_active" | "is_featured" | "is_popular" | "is_flash_sale" | "stock" | "price" | "compare_at_price">
 >
 
-async function setProductFlag(id: string, changes: QuickChanges): Promise<Result> {
+function setProductFlag(id: string, changes: QuickChanges): Promise<Result> {
+  return thenRefreshShop(writeSetProductFlag(id, changes))
+}
+
+async function writeSetProductFlag(id: string, changes: QuickChanges): Promise<Result> {
   const { data, error } = await createClient().from("products").update(changes).eq("id", id).select("id")
   if (error) return fail(describe(error, "product"))
   if (!data || data.length === 0) return fail(noPermission())
@@ -289,7 +306,11 @@ export function setProductDiscount(product: Pick<Product, "id" | "price" | "comp
 // Categories
 // ---------------------------------------------------------------------------
 
-export async function createCategory(input: CategoryFormValues): Promise<Result<Category>> {
+export function createCategory(input: CategoryFormValues): Promise<Result<Category>> {
+  return thenRefreshShop(writeCreateCategory(input))
+}
+
+async function writeCreateCategory(input: CategoryFormValues): Promise<Result<Category>> {
   const slug = input.slug.trim()
   if (!isValidSlug(slug)) return fail(translate("admin.errors.slugInvalid"))
 
@@ -319,7 +340,11 @@ export async function createCategory(input: CategoryFormValues): Promise<Result<
   return ok(data as Category)
 }
 
-export async function updateCategory(id: string, input: CategoryFormValues): Promise<Result<Category>> {
+export function updateCategory(id: string, input: CategoryFormValues): Promise<Result<Category>> {
+  return thenRefreshShop(writeUpdateCategory(id, input))
+}
+
+async function writeUpdateCategory(id: string, input: CategoryFormValues): Promise<Result<Category>> {
   const slug = input.slug.trim()
   if (!isValidSlug(slug)) return fail(translate("admin.errors.slugInvalid"))
 
@@ -344,14 +369,22 @@ export async function updateCategory(id: string, input: CategoryFormValues): Pro
 // Block, don't cascade: products.category_id is ON DELETE RESTRICT, so the
 // database itself refuses (error 23503) — no window where a product could be
 // assigned between a check and the delete.
-export async function deleteCategory(id: string): Promise<Result> {
+export function deleteCategory(id: string): Promise<Result> {
+  return thenRefreshShop(writeDeleteCategory(id))
+}
+
+async function writeDeleteCategory(id: string): Promise<Result> {
   const { data, error } = await createClient().from("categories").delete().eq("id", id).select("id")
   if (error) return fail(describe(error, "category"))
   if (!data || data.length === 0) return fail(noPermission())
   return ok(undefined)
 }
 
-export async function setCategoryActive(id: string, isActive: boolean): Promise<Result> {
+export function setCategoryActive(id: string, isActive: boolean): Promise<Result> {
+  return thenRefreshShop(writeSetCategoryActive(id, isActive))
+}
+
+async function writeSetCategoryActive(id: string, isActive: boolean): Promise<Result> {
   const { data, error } = await createClient()
     .from("categories")
     .update({ is_active: isActive })
@@ -362,7 +395,11 @@ export async function setCategoryActive(id: string, isActive: boolean): Promise<
   return ok(undefined)
 }
 
-export async function moveCategory(id: string, direction: "up" | "down"): Promise<Result> {
+export function moveCategory(id: string, direction: "up" | "down"): Promise<Result> {
+  return thenRefreshShop(writeMoveCategory(id, direction))
+}
+
+async function writeMoveCategory(id: string, direction: "up" | "down"): Promise<Result> {
   const supabase = createClient()
   const { data, error } = await supabase
     .from("categories")

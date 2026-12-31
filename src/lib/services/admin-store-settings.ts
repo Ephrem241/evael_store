@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/client"
+import { thenRefreshShop } from "@/lib/services/shop-refresh"
 import { translate } from "@/lib/i18n/translate"
 import { DELIVERY_CITIES } from "@/lib/services/cities"
 
@@ -41,7 +42,13 @@ export async function fetchStoreContactSettings(): Promise<StoreContactSettings>
 
 // A filled-in field is saved; an emptied one is removed, so the storefront
 // stops showing it.
-export async function updateStoreContactSettings(
+export function updateStoreContactSettings(
+  settings: StoreContactSettings
+): Promise<{ success: true } | { success: false; error: string }> {
+  return thenRefreshShop(writeUpdateStoreContactSettings(settings))
+}
+
+async function writeUpdateStoreContactSettings(
   settings: StoreContactSettings
 ): Promise<{ success: true } | { success: false; error: string }> {
   const supabase = createClient()
@@ -128,7 +135,13 @@ export async function fetchStoreOperationsSettings(): Promise<StoreOperationsSet
   }
 }
 
-export async function updateStoreOperationsSettings(
+export function updateStoreOperationsSettings(
+  settings: StoreOperationsSettings
+): Promise<{ success: true } | { success: false; error: string }> {
+  return thenRefreshShop(writeUpdateStoreOperationsSettings(settings))
+}
+
+async function writeUpdateStoreOperationsSettings(
   settings: StoreOperationsSettings
 ): Promise<{ success: true } | { success: false; error: string }> {
   const supabase = createClient()

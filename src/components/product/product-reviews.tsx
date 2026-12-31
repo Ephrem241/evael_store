@@ -1,6 +1,5 @@
 "use client"
 
-import Link from "next/link"
 import { useState } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -18,6 +17,7 @@ import { EmptyState } from "@/components/feedback/empty-state"
 import { FormField } from "@/components/forms/form-field"
 import { Rating } from "@/components/product/rating"
 import { Button } from "@/components/ui/button"
+import { IntentLink as Link } from "@/components/ui/intent-link"
 
 const STARS = [1, 2, 3, 4, 5]
 

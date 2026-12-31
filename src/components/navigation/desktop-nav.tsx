@@ -1,11 +1,11 @@
 "use client"
 
-import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "cn"
 
 import { isActivePath } from "@/components/navigation/is-active-path"
 import { useT } from "@/lib/i18n/provider"
+import { IntentLink as Link } from "@/components/ui/intent-link"
 
 export interface NavLink {
   href: string

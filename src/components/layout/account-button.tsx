@@ -1,12 +1,12 @@
 "use client"
 
-import Link from "next/link"
 import { LayoutDashboard, User } from "lucide-react"
 import { cn } from "cn"
 
 import { useT } from "@/lib/i18n/provider"
 import { useCurrentUser } from "@/lib/store/auth"
 import { Button } from "@/components/ui/button"
+import { IntentLink as Link } from "@/components/ui/intent-link"
 
 // `variant="stacked"` is the desktop header's icon-over-label link.
 function AccountButton({

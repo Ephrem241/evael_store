@@ -1,8 +1,7 @@
-import Link from "next/link"
 import { PackageSearch } from "lucide-react"
 
 import { getT } from "@/lib/i18n/server"
-import type { ProductWithCategory, FilterFacets, SortOption } from "@/lib/services/catalog"
+import type { ProductSummary, FilterFacets, SortOption } from "@/lib/services/catalog"
 import { ProductGrid } from "@/components/product/product-grid"
 import { EmptyState } from "@/components/feedback/empty-state"
 import { FilterSidebar } from "@/components/catalog/filter-sidebar"
@@ -14,6 +13,7 @@ import { ActiveFilters } from "@/components/catalog/active-filters"
 import { FilterChips } from "@/components/catalog/filter-chips"
 import { Button } from "@/components/ui/button"
 import type { FilterValues, RawParams } from "@/components/catalog/listing-url"
+import { IntentLink as Link } from "@/components/ui/intent-link"
 
 // Shared by /shop, /category/[slug], and /search — each page renders its own
 // header above this (breadcrumb/banner/title differ too much to force into
@@ -42,7 +42,7 @@ async function ProductListing({
   rawParams,
   basePath,
 }: {
-  products: ProductWithCategory[]
+  products: ProductSummary[]
   total: number
   page: number
   pageSize: number

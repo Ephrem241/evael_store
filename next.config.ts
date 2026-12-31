@@ -72,13 +72,14 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@google/genai"],
   // Pictures never go through Vercel's image optimizer: it is metered, and once
   // the allowance ran out it answered 402 and pictures went missing. The loader
-  // points <Image> at the small copies kept in Storage instead. The widths are
-  // SMALL_COPY_WIDTHS in src/lib/remote-image.ts, plus 1600 for the original.
+  // points <Image> at the small copies kept in Storage (and, for the site's own
+  // photos, in public/images/home/sized) instead. The widths are those in
+  // src/lib/remote-image.ts, and 1600 for the original.
   images: {
     loader: "custom",
     loaderFile: "./src/lib/image-loader.ts",
     imageSizes: [320],
-    deviceSizes: [640, 1600],
+    deviceSizes: [640, 960, 1600],
   },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];

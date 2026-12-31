@@ -9,11 +9,20 @@ import { formatNumber, formatPrice } from "@/lib/currency"
 // file touches next/headers or a Supabase client). The database queries are
 // in catalog-queries.ts (server) and catalog-client.ts (browser).
 
-export type ProductWithCategory = Product & {
+// What a list of products needs of each one: everything but the long texts and
+// the extra photos, which only the product page (and Quick view) show. Listings
+// are read, cached and sent to the browser in this shape.
+export type CatalogProduct = Omit<Product, "description_en" | "description_am" | "updated_at" | "image_urls">
+
+interface CategoryNames {
   categoryName: string
   categoryNameAm: string
   categorySlug: string
 }
+
+export type ProductWithCategory = Product & CategoryNames
+/** A product as its card shows it. Any full product is one too. */
+export type ProductSummary = CatalogProduct & CategoryNames
 
 export type CategoryWithCount = Category & {
   productCount: number
@@ -33,10 +42,12 @@ export interface ProductRow extends Omit<Product, "rating" | "image_url" | "imag
   product_sizes?: { label: string; stock: number; sort_order: number }[] | null
 }
 
+export type CatalogRow = Omit<ProductRow, "description_en" | "description_am" | "updated_at">
+
 // The joins every product read asks for: photos and sizes, each with its order.
 export const PRODUCT_JOINS = "product_images(image_url, sort_order), product_sizes(label, stock, sort_order)"
 
-export function toProduct(row: ProductRow): Product {
+export function toProduct<R extends CatalogRow>(row: R) {
   const { product_images, product_sizes, rating, ...rest } = row
   const images = [...(product_images ?? [])].sort((a, b) => a.sort_order - b.sort_order)
   const sizes = [...(product_sizes ?? [])]
@@ -53,7 +64,13 @@ export function toProduct(row: ProductRow): Product {
   }
 }
 
-export function withCategory(product: Product, categories: Category[]): ProductWithCategory {
+/** A row as a product card needs it: one photo, no list of the others. */
+export function toCatalogProduct(row: CatalogRow): CatalogProduct {
+  const { image_urls, ...product } = toProduct(row)
+  return { ...product, image_url: image_urls[0] ?? null }
+}
+
+export function withCategory<P extends CatalogProduct>(product: P, categories: Category[]): P & CategoryNames {
   const category = categories.find((c) => c.id === product.category_id)
   return {
     ...product,
@@ -63,7 +80,7 @@ export function withCategory(product: Product, categories: Category[]): ProductW
   }
 }
 
-export function isOnSale(product: Product): boolean {
+export function isOnSale(product: Pick<Product, "price" | "compare_at_price">): boolean {
   return product.compare_at_price != null && product.compare_at_price > product.price
 }
 
@@ -74,41 +91,18 @@ export function getStockStatus(stock: number, t: Translator): { label: string; c
 }
 
 // ---------------------------------------------------------------------------
-// Homepage selections and category list
+// Homepage selections
 // ---------------------------------------------------------------------------
 
-export function listCategoriesWithCount(
-  categories: Category[],
-  products: Product[]
-): CategoryWithCount[] {
-  return categories
-    .filter((c) => c.is_active)
-    .sort((a, b) => a.sort_order - b.sort_order)
-    .map((c) => ({
-      ...c,
-      productCount: products.filter((p) => p.category_id === c.id && p.is_active).length,
-    }))
-}
+// The groups the home and Deals pages show. `event`: made cheaper by a running
+// sale event. catalog_products (migration 0034) has the same four.
+export type ProductGroup = "featured" | "popular" | "flash" | "event"
 
-export function pickFeatured(products: Product[], categories: Category[], limit = 8): ProductWithCategory[] {
-  return products
-    .filter((p) => p.is_active && p.is_featured)
-    .slice(0, limit)
-    .map((p) => withCategory(p, categories))
-}
-
-export function pickPopular(products: Product[], categories: Category[], limit = 8): ProductWithCategory[] {
-  return products
-    .filter((p) => p.is_active && p.is_popular)
-    .slice(0, limit)
-    .map((p) => withCategory(p, categories))
-}
-
-export function pickFlashDeals(products: Product[], categories: Category[], limit = 8): ProductWithCategory[] {
-  return products
-    .filter((p) => p.is_active && (p.is_flash_sale ?? true) && isOnSale(p))
-    .slice(0, limit)
-    .map((p) => withCategory(p, categories))
+const IN_GROUP: Record<ProductGroup, (product: CatalogProduct) => boolean> = {
+  featured: (p) => p.is_featured,
+  popular: (p) => !!p.is_popular,
+  flash: (p) => (p.is_flash_sale ?? true) && isOnSale(p),
+  event: (p) => !!p.sale,
 }
 
 // ---------------------------------------------------------------------------
@@ -149,13 +143,15 @@ export interface GetProductsParams {
   inStockOnly?: boolean
   minRating?: number
   onSaleOnly?: boolean
+  /** Only the products of this group (the home and Deals pages). */
+  only?: ProductGroup
   sort?: SortOption
   page?: number
   pageSize?: number
 }
 
 export interface ProductListResult {
-  products: ProductWithCategory[]
+  products: ProductSummary[]
   total: number
   page: number
   pageSize: number
@@ -173,7 +169,7 @@ export interface FilterFacets {
 // Matches either language, whichever the page is shown in: an Amharic
 // shopper can type Amharic, an English one English. (Amharic has no letter
 // case, so lower-casing is a no-op there.)
-function matchesQuery(product: Product, query: string): boolean {
+function matchesQuery(product: CatalogProduct, query: string): boolean {
   const needle = query.trim().toLowerCase()
   return (
     product.name_en.toLowerCase().includes(needle) ||
@@ -197,13 +193,13 @@ export function inActiveCategories<P extends Pick<Product, "category_id">>(produ
 // `id` before filtering products, rather than compared against
 // `product.category_id` directly — category ids are real UUIDs now.
 function applyFilters(
-  list: Product[],
+  list: CatalogProduct[],
   categories: Category[],
   params: Pick<
     GetProductsParams,
-    "categorySlug" | "query" | "priceBucket" | "inStockOnly" | "minRating" | "onSaleOnly"
+    "categorySlug" | "query" | "priceBucket" | "inStockOnly" | "minRating" | "onSaleOnly" | "only"
   >
-): Product[] {
+): CatalogProduct[] {
   let result = list.filter((p) => p.is_active)
 
   if (params.categorySlug) {
@@ -228,11 +224,14 @@ function applyFilters(
   if (params.onSaleOnly) {
     result = result.filter(isOnSale)
   }
+  if (params.only) {
+    result = result.filter(IN_GROUP[params.only])
+  }
 
   return result
 }
 
-function sortProducts(list: ProductWithCategory[], sort: SortOption): ProductWithCategory[] {
+function sortProducts(list: ProductSummary[], sort: SortOption): ProductSummary[] {
   switch (sort) {
     case "newest":
       return [...list].sort(
@@ -255,8 +254,12 @@ function sortProducts(list: ProductWithCategory[], sort: SortOption): ProductWit
   }
 }
 
+// listProducts and computeFilterFacets are what the shop's listings mean. The
+// database works them out itself (catalog_products and catalog_facets, migration
+// 0034), so a change here needs the same change there; the server uses these two
+// only until that migration has been run (catalog-queries.ts).
 export function listProducts(
-  products: Product[],
+  products: CatalogProduct[],
   categories: Category[],
   params: GetProductsParams = {}
 ): ProductListResult {
@@ -273,7 +276,7 @@ export function listProducts(
 }
 
 export function computeFilterFacets(
-  products: Product[],
+  products: CatalogProduct[],
   categories: Category[],
   params: { categorySlug?: string; query?: string } = {}
 ): FilterFacets {
@@ -300,6 +303,39 @@ export function computeFilterFacets(
       count: base.filter((p) => p.rating != null && p.rating >= min).length,
     })),
   }
+}
+
+/** What catalog_facets returns: plain counts, in the order they were asked for. */
+export interface FacetCounts {
+  /** Products per category id; a category with none is absent. */
+  categories: Record<string, number>
+  price_buckets: number[]
+  ratings: number[]
+  in_stock: number
+  on_sale: number
+  /** The two prices of the biggest discount, or null when nothing is on sale. */
+  best_deal: { price: number; original: number } | null
+}
+
+export function facetsFromCounts(counts: FacetCounts, categories: Category[]): FilterFacets {
+  return {
+    categories: categories
+      .filter((c) => c.is_active)
+      .sort((a, b) => a.sort_order - b.sort_order)
+      .map((c) => ({ slug: c.slug, name: c.name_en, nameAm: c.name_am, count: counts.categories[c.id] ?? 0 })),
+    priceBuckets: PRICE_BUCKETS.map((b, i) => ({ id: b.id, count: counts.price_buckets[i] ?? 0 })),
+    inStockCount: counts.in_stock,
+    onSaleCount: counts.on_sale,
+    ratingCounts: RATING_THRESHOLDS.map((min, i) => ({ min, count: counts.ratings[i] ?? 0 })),
+  }
+}
+
+// Rounded exactly like the "-23%" badge on a product card (DiscountBadge), so a
+// banner's "Up to N%" is always the largest badge a shopper can see.
+export function maxDiscountPercent(products: Pick<Product, "price" | "compare_at_price">[]): number {
+  return products
+    .filter(isOnSale)
+    .reduce((max, p) => Math.max(max, Math.round((1 - p.price / p.compare_at_price!) * 100)), 0)
 }
 
 type RawSearchParams = Record<string, string | string[] | undefined>

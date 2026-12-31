@@ -1,5 +1,4 @@
 import Image from "next/image"
-import Link from "next/link"
 import { ArrowRight, ChevronRight } from "lucide-react"
 import { cn } from "cn"
 
@@ -8,6 +7,7 @@ import { getT } from "@/lib/i18n/server"
 import type { CategoryWithCount } from "@/lib/services/catalog"
 import { RemoteProductImage } from "@/components/product/remote-product-image"
 import { getCategoryIcon } from "@/components/product/category-icons"
+import { IntentLink as Link } from "@/components/ui/intent-link"
 
 const tileClass =
   "group relative isolate block overflow-hidden rounded-card outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
@@ -95,7 +95,7 @@ async function DealsTile({
   return (
     <Link href="/deals" className={cn(tileClass, "bg-brand-banner", aspectClassName, className)}>
       <span className="absolute inset-0 -z-10 transition-transform duration-300 ease-out group-hover:scale-[1.04]">
-        <Image unoptimized src="/images/home/deals-tile.jpg" alt="" fill sizes={sizes} className="object-cover object-[100%_35%]" />
+        <Image src="/images/home/deals-tile.jpg" alt="" fill sizes={sizes} className="object-cover object-[100%_35%]" />
       </span>
       <span
         aria-hidden
@@ -128,7 +128,6 @@ async function DealsBanner({ className }: { className?: string }) {
     <Link href="/deals" className={cn(tileClass, "flex items-center gap-4 bg-brand-banner px-5 py-4 lg:px-8 lg:py-5", className)}>
       <span className="absolute inset-y-0 right-16 left-[38%] -z-10 overflow-hidden sm:left-1/2 lg:right-22 lg:left-[58%]">
         <Image
-          unoptimized
           src="/images/home/deals-tile.jpg"
           alt=""
           fill

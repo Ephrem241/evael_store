@@ -1,4 +1,3 @@
-import Link from "next/link"
 
 import { formatPrice } from "@/lib/currency"
 import { categoryNameOf, descriptionOf } from "@/lib/i18n/content"
@@ -7,6 +6,7 @@ import type { ProductWithCategory } from "@/lib/services/catalog"
 import { getStockStatus } from "@/lib/services/catalog"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ProductReviews } from "@/components/product/product-reviews"
+import { IntentLink as Link } from "@/components/ui/intent-link"
 
 // The product's information in three text tabs under the buy box (full width
 // on desktop): the description; the specifications (code, category,

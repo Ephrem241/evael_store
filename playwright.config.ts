@@ -40,7 +40,15 @@ export default defineConfig({
   // Started for you unless E2E_BASE_URL points at an already-running deployment.
   webServer: process.env.E2E_BASE_URL
     ? undefined
-    : { command: "npm run start", url: baseURL, reuseExistingServer: true, timeout: 120_000 },
+    : {
+        command: "npm run start",
+        url: baseURL,
+        reuseExistingServer: true,
+        timeout: 120_000,
+        // The tests change the database directly, which the shared copy
+        // (src/lib/shop-cache.ts) only notices after a minute.
+        env: { CATALOG_CACHE_SECONDS: "0" },
+      },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 900 } } },
     // The guest shopping flow and the language switch, on a phone. (The quality audit

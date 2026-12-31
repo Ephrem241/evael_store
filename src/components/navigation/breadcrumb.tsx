@@ -1,7 +1,7 @@
-import Link from "next/link"
 import { ChevronRight } from "lucide-react"
 
 import { getT } from "@/lib/i18n/server"
+import { IntentLink as Link } from "@/components/ui/intent-link"
 
 async function Breadcrumb({ items }: { items: { label: string; href?: string }[] }) {
   const t = await getT()

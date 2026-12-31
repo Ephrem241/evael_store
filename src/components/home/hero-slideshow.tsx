@@ -10,6 +10,7 @@ import { RemoteProductImage } from "@/components/product/remote-product-image"
 
 const INTERVAL_MS = 6000
 const SWIPE_PX = 40
+const PREPARE_MS = 3000
 
 export interface HeroPhoto {
   src: string
@@ -31,8 +32,10 @@ export interface HeroPhoto {
 // once the shopper presses pause (WCAG 2.2.2), and never starts for anyone
 // whose system asks for reduced motion. On touch screens a swipe moves to the
 // next or previous photo. The dots (bottom left under the text on desktop,
-// bottom centre on phones) jump to a photo; the first photo loads on
-// its own, and the others only start once it is done, so they don't slow it down.
+// bottom centre on phones) jump to a photo. The first photo loads on its own.
+// Each of the others is fetched PREPARE_MS before its turn, so a shopper who
+// scrolls straight on never downloads them; all of them as soon as someone
+// points at, touches or tabs into the hero, since they may be about to jump.
 function HeroSlideshow({
   photos,
   labelledBy,
@@ -47,7 +50,8 @@ function HeroSlideshow({
 }) {
   const t = useT()
   const [index, setIndex] = useState(0)
-  const [firstSettled, setFirstSettled] = useState(false)
+  // How many photos, from the first on, may be on the page.
+  const [allowed, setAllowed] = useState(1)
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
   const [stopped, setStopped] = useState(false)
@@ -71,18 +75,32 @@ function HeroSlideshow({
     return () => clearInterval(timer)
   }, [playing, photos.length])
 
+  useEffect(() => {
+    if (!playing || allowed >= photos.length) return
+    const timer = setTimeout(() => setAllowed(index + 2), INTERVAL_MS - PREPARE_MS)
+    return () => clearTimeout(timer)
+  }, [playing, allowed, index, photos.length])
+  const loadAll = () => setAllowed(photos.length)
+
   const go = (step: 1 | -1) => setIndex((i) => (i + step + photos.length) % photos.length)
 
   return (
     <section
       aria-labelledby={labelledBy}
-      onMouseEnter={() => setHovered(true)}
+      onMouseEnter={() => {
+        setHovered(true)
+        loadAll()
+      }}
       onMouseLeave={() => setHovered(false)}
-      onFocus={() => setFocused(true)}
+      onFocus={() => {
+        setFocused(true)
+        loadAll()
+      }}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false)
       }}
       onTouchStart={(event) => {
+        loadAll()
         touchStart.current = event.touches[0]?.clientX ?? null
       }}
       onTouchEnd={(event) => {
@@ -96,14 +114,13 @@ function HeroSlideshow({
       className="relative left-1/2 w-screen -translate-x-1/2 bg-brand-deep pt-1 pr-[max(1rem,env(safe-area-inset-right))] pb-4 pl-[max(1rem,env(safe-area-inset-left))] sm:pr-[max(1.5rem,env(safe-area-inset-right))] sm:pl-[max(1.5rem,env(safe-area-inset-left))] lg:bg-background lg:p-0"
     >
       <div className="relative isolate flex min-h-[calc((100vw-2rem)/2.15)] items-center sm:min-h-[calc((100vw-3rem)/2.15)] overflow-hidden rounded-xl bg-background lg:aspect-auto lg:min-h-[480px] lg:rounded-none">
-        {photos.map((photo, i) => (i === 0 || i === index || firstSettled) && (
+        {photos.map((photo, i) => (i < allowed || i === index) && (
           <RemoteProductImage
             key={photo.src}
             src={photo.src}
             alt=""
             sizes="100vw"
             preload={i === 0}
-            onSettled={i === 0 ? () => setFirstSettled(true) : undefined}
             style={{ objectPosition: photo.position }}
             className={cn(
               "-z-20 transition-opacity duration-500 ease-in-out",

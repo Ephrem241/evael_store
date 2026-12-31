@@ -17,6 +17,7 @@ import {
 } from "@/lib/deal-popup"
 import { Button } from "@/components/ui/button"
 import { RemoteProductImage } from "@/components/product/remote-product-image"
+import { MotionProvider } from "@/components/providers/motion-provider"
 import { countdownParts, useDealCountdown } from "@/components/home/deals-countdown"
 
 // The homepage's "limited time deal" popup: the admin's promo copy
@@ -199,7 +200,7 @@ function DealPopup({
   ]
 
   return (
-    <>
+    <MotionProvider>
       <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
         <AnimatePresence>
           {open && (
@@ -412,7 +413,7 @@ function DealPopup({
           </m.button>
         )}
       </AnimatePresence>
-    </>
+    </MotionProvider>
   )
 }
 

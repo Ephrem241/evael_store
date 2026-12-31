@@ -1,20 +1,21 @@
-import Link from "next/link"
 import { ArrowRight, Zap } from "lucide-react"
 import { cn } from "cn"
 
 import { getT } from "@/lib/i18n/server"
-import type { ProductWithCategory } from "@/lib/services/catalog"
+import type { ProductSummary } from "@/lib/services/catalog"
 import { RemoteProductImage } from "@/components/product/remote-product-image"
 import { ProductCard } from "@/components/product/product-card"
 import { Reveal } from "@/components/motion/reveal"
 import { Button } from "@/components/ui/button"
 import { DealsCountdown } from "@/components/home/deals-countdown"
 import { ProductRail } from "@/components/home/product-rail"
+import { IntentLink as Link } from "@/components/ui/intent-link"
 
 // Phones and tablets: a fixed share of the width, so the last card peeks out
 // (the cue that the row scrolls). Desktop: four across plus a peek of the fifth.
 const ITEM_WIDTH = "w-[44%] sm:w-[31%] lg:w-[calc((100%-3rem)/4.3)]"
-const CARD_SIZES = "(min-width: 1024px) 200px, (min-width: 640px) 31vw, 44vw"
+// The photo itself: the item less the card's border and the photo's padding.
+const CARD_SIZES = "(min-width: 1024px) 180px, (min-width: 640px) calc(31vw - 50px), calc(44vw - 54px)"
 const RAIL_ID = "deals-rail"
 
 // The homepage's Flash Deals: a deep burgundy panel. On the left (above, on
@@ -37,7 +38,7 @@ async function DealsRow({
   title: customTitle = "",
   subtitle: customSubtitle = "",
 }: {
-  products: ProductWithCategory[]
+  products: ProductSummary[]
   countdown?: { endsAt: string; initialRemainingMs: number }
   images?: string[]
   title?: string

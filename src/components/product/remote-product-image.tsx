@@ -35,7 +35,6 @@ function RemoteProductImage({
   preload = false,
   className,
   style,
-  onSettled,
 }: {
   src: string
   alt: string
@@ -45,8 +44,6 @@ function RemoteProductImage({
   preload?: boolean
   className?: string
   style?: CSSProperties
-  /** The photo has loaded, or every way of loading it has failed. */
-  onSettled?: () => void
 }) {
   // Kept with its src, so a new photo in the same place starts afresh.
   const [progress, setProgress] = useState<{ src: string; stage: ImageStage } | null>(null)
@@ -64,13 +61,8 @@ function RemoteProductImage({
       unoptimized={stage === "original"}
       preload={preload}
       loading={preload ? undefined : eager ? "eager" : "lazy"}
-      fetchPriority={preload ? undefined : eager ? "high" : "auto"}
-      onLoad={onSettled}
-      onError={() => {
-        const next = nextImageStage(stage)
-        setProgress({ src, stage: next })
-        if (next === "failed") onSettled?.()
-      }}
+      fetchPriority={preload || eager ? "high" : "auto"}
+      onError={() => setProgress({ src, stage: nextImageStage(stage) })}
       style={style}
       className={cn("object-cover", className)}
     />

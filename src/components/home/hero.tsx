@@ -1,4 +1,3 @@
-import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 import { cn } from "cn"
 
@@ -6,6 +5,7 @@ import { getT } from "@/lib/i18n/server"
 import { headlineSize, type HomepageSettings } from "@/lib/services/homepage"
 import { Button } from "@/components/ui/button"
 import { HeroSlideshow, type HeroPhoto } from "@/components/home/hero-slideshow"
+import { IntentLink as Link } from "@/components/ui/intent-link"
 
 // Each photo's subject stands on the right, beside a calm cream wall on the
 // left where the words go; `position` keeps the subject in frame on a phone.

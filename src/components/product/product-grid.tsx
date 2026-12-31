@@ -1,7 +1,7 @@
 import { cn } from "cn"
 
 import { getT } from "@/lib/i18n/server"
-import type { ProductWithCategory } from "@/lib/services/catalog"
+import type { ProductSummary } from "@/lib/services/catalog"
 import { ProductCard } from "@/components/product/product-card"
 
 // Always used from Server Components, so it can fetch the translator itself.
@@ -12,7 +12,7 @@ async function ProductGrid({
   sizes,
   className,
 }: {
-  products: ProductWithCategory[]
+  products: ProductSummary[]
   badge?: string
   // How many of the first cards are visible without scrolling (their photos
   // load immediately; the rest load as the shopper scrolls to them).

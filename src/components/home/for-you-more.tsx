@@ -1,14 +1,14 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import Link from "next/link"
 import { Loader2 } from "lucide-react"
 
 import { useT } from "@/lib/i18n/provider"
-import type { ProductWithCategory } from "@/lib/services/catalog"
+import type { ProductSummary } from "@/lib/services/catalog"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { ProductCard } from "@/components/product/product-card"
 import { FEED_CARD_SIZES, FEED_GRID_CLASS, nextFeedLoad } from "@/components/home/feed-grid"
+import { IntentLink as Link } from "@/components/ui/intent-link"
 
 // Start loading the next page this far before the end of the feed comes into
 // view, so the shopper rarely sees it loading.
@@ -26,7 +26,7 @@ const PRELOAD_MARGIN = "600px"
 // product, without scrolling: the new cards appear where the button was.
 function ForYouMore({ page, totalPages }: { page: number; totalPages: number }) {
   const t = useT()
-  const [items, setItems] = useState<ProductWithCategory[]>([])
+  const [items, setItems] = useState<ProductSummary[]>([])
   const [lastPage, setLastPage] = useState(page)
   const [loading, setLoading] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -55,7 +55,7 @@ function ForYouMore({ page, totalPages }: { page: number; totalPages: number }) 
       try {
         const response = await fetch(`/api/products?page=${lastPage + 1}`)
         if (!response.ok) throw new Error(`HTTP ${response.status}`) // i18n-ignore: never shown
-        const data: { products: ProductWithCategory[]; page: number } = await response.json()
+        const data: { products: ProductSummary[]; page: number } = await response.json()
         if (moveFocus) focusFrom.current = shownCount
         setItems((shown) => {
           const seen = new Set(shown.map((p) => p.id))

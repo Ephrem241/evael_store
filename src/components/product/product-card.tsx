@@ -1,9 +1,8 @@
-import Link from "next/link"
 import { cn } from "cn"
 
 import { categoryNameOf, nameOf } from "@/lib/i18n/content"
 import type { Translator } from "@/lib/i18n/translator"
-import type { ProductWithCategory } from "@/lib/services/catalog"
+import type { ProductSummary } from "@/lib/services/catalog"
 import { ImagePlaceholder } from "@/components/product/image-placeholder"
 import { getCategoryIcon } from "@/components/product/category-icons"
 import { hasSizes } from "@/lib/product-sizes"
@@ -14,6 +13,7 @@ import { Price } from "@/components/product/price"
 import { DiscountBadge } from "@/components/product/discount-badge"
 import { Rating } from "@/components/product/rating"
 import { SoldOutStamp } from "@/components/product/sold-out-stamp"
+import { IntentLink as Link } from "@/components/ui/intent-link"
 
 // The one product card, everywhere a product is listed:
 //
@@ -50,12 +50,12 @@ function ProductCard({
   t,
   badge,
   eager,
-  sizes = "(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw",
+  sizes = "(min-width: 1024px) 25vw, (min-width: 640px) calc(33vw - 50px), calc(50vw - 48px)",
   hideAddToCart = false,
   density = "default",
   className,
 }: {
-  product: ProductWithCategory
+  product: ProductSummary
   t: Translator
   badge?: string
   // The card is among the first things on screen: load its photo right away.

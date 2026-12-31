@@ -1,4 +1,3 @@
-import Link from "next/link"
 import { X } from "lucide-react"
 import { cn } from "cn"
 
@@ -8,6 +7,7 @@ import { priceBucketLabel, type FilterFacets, type PriceBucketId } from "@/lib/s
 import { buildFilterUrl, type FilterValues, type RawParams } from "@/components/catalog/listing-url"
 import { buttonVariants } from "@/components/ui/button"
 import { chipVariants } from "@/components/ui/chip"
+import { IntentLink as Link } from "@/components/ui/intent-link"
 
 // The filters in force, as chips above the products: each one says what it
 // filters and removes just itself (a link to the same listing without it), and

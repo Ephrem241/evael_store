@@ -4,13 +4,12 @@ import { BadgePercent, SlidersHorizontal } from "lucide-react"
 
 import { getT } from "@/lib/i18n/server"
 import { pageMetadata } from "@/lib/seo/metadata"
-import { isOnSale, type ProductWithCategory } from "@/lib/services/catalog"
+import { isOnSale, type ProductSummary } from "@/lib/services/catalog"
 import {
-  getAllActiveProducts,
   getCategories,
-  getFeaturedProducts,
   getFlashDeals,
   getRunningSaleEvents,
+  getSaleEventProducts,
 } from "@/lib/services/catalog-queries"
 import { nameOf } from "@/lib/i18n/content"
 import { SaleEventBanner } from "@/components/home/sale-event-banner"
@@ -48,27 +47,24 @@ const MAX_DEALS = 60
 // products it covers come first, under its name (they are on sale even if the
 // admin didn't pick them as flash deals).
 export default async function DealsPage() {
-  const [t, flashDeals, featured, saleEvents, allProducts, categories] = await Promise.all([
+  const [t, flashDeals, saleEvents, inSale, categories] = await Promise.all([
     getT(),
     getFlashDeals(MAX_DEALS),
-    getFeaturedProducts(MAX_DEALS),
     getRunningSaleEvents(),
-    getAllActiveProducts(),
+    getSaleEventProducts(MAX_DEALS),
     getCategories(),
   ])
   const saleEvent = saleEvents[0]
-  const inSale = allProducts.filter((p) => p.sale).slice(0, MAX_DEALS)
   const inSaleIds = new Set(inSale.map((p) => p.id))
   const deals = [...inSale, ...flashDeals.filter((p) => !inSaleIds.has(p.id))]
 
-  const featuredIds = new Set(featured.map((p) => p.id))
-  const featuredOffers = deals.filter((p) => !inSaleIds.has(p.id) && featuredIds.has(p.id) && isOnSale(p))
+  const featuredOffers = deals.filter((p) => !inSaleIds.has(p.id) && p.is_featured && isOnSale(p))
   const taken = new Set([...inSaleIds, ...featuredOffers.map((p) => p.id)])
   const limited = deals.filter((p) => !taken.has(p.id) && p.stock > 0 && p.stock <= LOW_STOCK)
   limited.forEach((p) => taken.add(p.id))
   const rest = deals.filter((p) => !taken.has(p.id))
 
-  const groups: { id: string; title: string; products: ProductWithCategory[] }[] = [
+  const groups: { id: string; title: string; products: ProductSummary[] }[] = [
     ...(saleEvent ? [{ id: "sale-event-products", title: nameOf(saleEvent, t.locale), products: inSale }] : []),
     { id: "featured-offers", title: t("catalog.dealsPage.featured"), products: featuredOffers },
     { id: "limited-stock", title: t("catalog.dealsPage.limited"), products: limited },

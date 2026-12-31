@@ -1,6 +1,5 @@
 "use client"
 
-import Link from "next/link"
 import { Ruler, ShoppingCart } from "lucide-react"
 import { cn } from "cn"
 
@@ -8,6 +7,7 @@ import { useT } from "@/lib/i18n/provider"
 import { useAddToCart } from "@/lib/hooks/use-add-to-cart"
 import { useIsAdmin } from "@/lib/store/auth"
 import { Button } from "@/components/ui/button"
+import { IntentLink as Link } from "@/components/ui/intent-link"
 
 // The card's (and Quick View's) "Add to cart": a small client island (it needs
 // the cart store and a toast) so the card around it can stay a Server

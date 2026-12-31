@@ -185,7 +185,7 @@ export default async function ProductPage({
                   product={item}
                   t={t}
                   hideAddToCart
-                  sizes="(min-width: 1024px) 25vw, (min-width: 640px) 31vw, 44vw"
+                  sizes="(min-width: 1024px) 25vw, (min-width: 640px) calc(31vw - 46px), calc(44vw - 40px)"
                   className="h-full"
                 />
               ),

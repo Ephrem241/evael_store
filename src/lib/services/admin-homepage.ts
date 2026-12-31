@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/client"
+import { thenRefreshShop } from "@/lib/services/shop-refresh"
 import { translate } from "@/lib/i18n/translate"
 import {
   settingsFromSections,
@@ -16,7 +17,13 @@ export async function fetchHomepageSettings(): Promise<HomepageSettings> {
   return settingsFromSections((data ?? []) as HomepageSectionRow[])
 }
 
-export async function updateHomepageSettings(
+export function updateHomepageSettings(
+  settings: HomepageSettings
+): Promise<{ success: true } | { success: false; error: string }> {
+  return thenRefreshShop(writeUpdateHomepageSettings(settings))
+}
+
+async function writeUpdateHomepageSettings(
   settings: HomepageSettings
 ): Promise<{ success: true } | { success: false; error: string }> {
   const supabase = createClient()

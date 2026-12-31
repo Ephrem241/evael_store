@@ -1,6 +1,5 @@
 "use client"
 
-import Link from "next/link"
 import { ShoppingCart } from "lucide-react"
 import { cn } from "cn"
 
@@ -8,6 +7,7 @@ import { useT } from "@/lib/i18n/provider"
 import { useCartStore, selectCartCount } from "@/lib/store/cart"
 import { useIsAdmin } from "@/lib/store/auth"
 import { Button } from "@/components/ui/button"
+import { IntentLink as Link } from "@/components/ui/intent-link"
 
 // Links straight to /cart rather than opening a mini-cart drawer. Spec
 // Sections 46/71 frame a desktop drawer as explicitly optional ("if

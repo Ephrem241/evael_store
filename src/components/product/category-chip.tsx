@@ -1,9 +1,9 @@
-import Link from "next/link"
 
 import { nameOf } from "@/lib/i18n/content"
 import type { Translator } from "@/lib/i18n/translator"
 import type { CategoryWithCount } from "@/lib/services/catalog"
 import { getCategoryIcon } from "@/components/product/category-icons"
+import { IntentLink as Link } from "@/components/ui/intent-link"
 
 // A circular icon + name — the horizontally-scrolling row of every category on
 // phones (see category-section.tsx). The row of photo cards it replaces there

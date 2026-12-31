@@ -19,7 +19,7 @@ import { JsonLd } from "@/components/seo/json-ld"
 import { Hero } from "@/components/home/hero"
 import { TrustSection } from "@/components/home/trust-section"
 import { DealsRow } from "@/components/home/deals-row"
-import { DealPopup } from "@/components/home/deal-popup"
+import { DealPopupLoader } from "@/components/home/deal-popup-loader"
 import { CategorySection } from "@/components/home/category-section"
 import { SavingsBanner } from "@/components/home/savings-banner"
 import { PaymentMethods } from "@/components/home/payment-methods"
@@ -90,7 +90,7 @@ export default async function Home() {
           Kept near the top on purpose: `space-y-*` spaces every child but the
           last, so a button appearing at the end would move the page. */}
       {dealSettings && (
-        <DealPopup
+        <DealPopupLoader
           eyebrow={dealSettings.promoEyebrow}
           headline={dealSettings.promoHeadline}
           subtext={dealSettings.promoSubtext}

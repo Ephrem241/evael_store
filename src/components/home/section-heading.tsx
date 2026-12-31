@@ -1,9 +1,9 @@
 import type { ReactNode } from "react"
-import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 import { cn } from "cn"
 
 import { buttonVariants } from "@/components/ui/button"
+import { IntentLink as Link } from "@/components/ui/intent-link"
 
 // The title row shared by the homepage sections: the display heading with a
 // small gold tick before it (and an optional one-line subtitle) on the left

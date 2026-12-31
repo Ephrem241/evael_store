@@ -43,7 +43,6 @@ async function CategorySection({ categories }: { categories: CategoryWithCount[]
         tone="sale"
         picture={
           <Image
-            unoptimized
             src="/images/home/deals-tile.jpg"
             alt=""
             fill

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import localFont from "next/font/local";
+import { preconnect } from "react-dom";
 import { cn } from "@/lib/utils";
 import { getClientDictionary, getLocale, getT } from "@/lib/i18n/server";
 import { LocaleProvider } from "@/lib/i18n/provider";
@@ -8,7 +9,6 @@ import { OG_LOCALE } from "@/lib/seo/metadata";
 import { SITE_NAME, SITE_URL } from "@/lib/seo/site";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/components/providers/auth-provider";
-import { MotionProvider } from "@/components/providers/motion-provider";
 import { AnnouncementBar } from "@/components/layout/announcement-bar";
 import { Header } from "@/components/layout/header";
 import { MobileHeader } from "@/components/layout/mobile-header";
@@ -134,6 +134,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // footer reads the same row, and getStoreContact is cached per request.
   const customerServiceHref = telegramLink((await getStoreContact()).telegram);
   const assistantShown = isAssistantConfigured();
+  // The photos come from Supabase: open that connection while the page is still
+  // arriving, so the hero's photo doesn't wait for it.
+  if (process.env.NEXT_PUBLIC_SUPABASE_URL) preconnect(new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin);
 
   return (
     <html
@@ -142,44 +145,42 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     >
       <body>
         <LocaleProvider locale={locale} dictionary={dictionary}>
-          <MotionProvider>
-            {/* The first tab stop on every page: keyboard and screen-reader users
-                jump past the announcement bar, header and search to the page. It
-                is invisible until it has focus. */}
-            <a
-              href="#main-content"
-              className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-charcoal focus:shadow-lift focus:ring-2 focus:ring-brand focus:outline-none"
-            >
-              {t("nav.skipToContent")}
-            </a>
-            <div className="flex min-h-dvh flex-col">
-              {/* /admin/* is its own app (AdminShell draws its own chrome and its
-                  own <main>, after its sidebar and top bar), so the shop's bars,
-                  footer, <main> and content container are left out there. */}
-              <StorefrontOnly>
-                <AnnouncementBar />
-                <Header />
-                <MobileHeader />
-              </StorefrontOnly>
-              <StorefrontOnly fallback={children}>
-                <main id="main-content" tabIndex={-1} className="flex-1 overflow-x-clip outline-none">
-                  <Container>{children}</Container>
-                </main>
-              </StorefrontOnly>
-              <StorefrontOnly>
-                <Footer />
-              </StorefrontOnly>
-            </div>
+          {/* The first tab stop on every page: keyboard and screen-reader users
+              jump past the announcement bar, header and search to the page. It
+              is invisible until it has focus. */}
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-charcoal focus:shadow-lift focus:ring-2 focus:ring-brand focus:outline-none"
+          >
+            {t("nav.skipToContent")}
+          </a>
+          <div className="flex min-h-dvh flex-col">
+            {/* /admin/* is its own app (AdminShell draws its own chrome and its
+                own <main>, after its sidebar and top bar), so the shop's bars,
+                footer, <main> and content container are left out there. */}
             <StorefrontOnly>
-              <BottomNav />
-              {/* Only when a Gemini key is set; the key itself stays on the server. */}
-              {assistantShown && <AssistantLauncher />}
-              {customerServiceHref && <CustomerServiceButton href={customerServiceHref} stacked={assistantShown} />}
+              <AnnouncementBar />
+              <Header />
+              <MobileHeader />
             </StorefrontOnly>
-            <Toaster />
-            <AuthProvider />
-            <NavigationHistory />
-          </MotionProvider>
+            <StorefrontOnly fallback={children}>
+              <main id="main-content" tabIndex={-1} className="flex-1 overflow-x-clip outline-none">
+                <Container>{children}</Container>
+              </main>
+            </StorefrontOnly>
+            <StorefrontOnly>
+              <Footer />
+            </StorefrontOnly>
+          </div>
+          <StorefrontOnly>
+            <BottomNav />
+            {/* Only when a Gemini key is set; the key itself stays on the server. */}
+            {assistantShown && <AssistantLauncher />}
+            {customerServiceHref && <CustomerServiceButton href={customerServiceHref} stacked={assistantShown} />}
+          </StorefrontOnly>
+          <Toaster />
+          <AuthProvider />
+          <NavigationHistory />
         </LocaleProvider>
       </body>
     </html>

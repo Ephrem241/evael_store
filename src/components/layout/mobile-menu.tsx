@@ -1,7 +1,6 @@
 "use client"
 
 import type { ReactNode } from "react"
-import Link from "next/link"
 import { Menu } from "lucide-react"
 import { cn } from "cn"
 
@@ -10,6 +9,7 @@ import type { MessageKey } from "@/lib/i18n/translator"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { LanguageSwitcher } from "@/components/layout/language-switcher"
+import { IntentLink as Link } from "@/components/ui/intent-link"
 
 const INFO_LINKS: { href: string; label: MessageKey }[] = [
   { href: "/about", label: "footer.about" },

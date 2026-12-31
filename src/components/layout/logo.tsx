@@ -1,8 +1,8 @@
-import Link from "next/link"
 import { cn } from "cn"
 
 import { BRAND_NAME } from "@/lib/brand"
 import { BRAND_MARK, BRAND_MARK_SIZE, BRAND_MARK_VIEWBOX } from "@/lib/brand-mark"
+import { IntentLink as Link } from "@/components/ui/intent-link"
 
 // The bag mark (brand-mark.ts), in the theme's colours. On light surfaces: a
 // burgundy tile with a gold bag and a deep burgundy "E"; on dark ones it is

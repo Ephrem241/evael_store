@@ -1,9 +1,9 @@
 import { createElement, type ReactNode } from "react"
-import Link from "next/link"
 import { cn } from "cn"
 
 import { RemoteProductImage } from "@/components/product/remote-product-image"
 import { getCategoryIcon } from "@/components/product/category-icons"
+import { IntentLink as Link } from "@/components/ui/intent-link"
 
 // One round category icon over its name, as marketplaces show categories: the
 // category's photo in a circle (its icon until it has one, or if the photo

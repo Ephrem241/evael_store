@@ -1,10 +1,10 @@
-import Link from "next/link"
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react"
 import { cn } from "cn"
 
 import { getT } from "@/lib/i18n/server"
 import type { SortOption } from "@/lib/services/catalog"
 import { buildSortUrl, type RawParams } from "@/components/catalog/listing-url"
+import { IntentLink as Link } from "@/components/ui/intent-link"
 
 // The sort as a row of tabs, the marketplace way, instead of a menu:
 // Recommended · Most Popular · Newest · Price. Price is one tab that flips:

@@ -1,4 +1,3 @@
-import Link from "next/link"
 import { Heart } from "lucide-react"
 
 import { nameOf } from "@/lib/i18n/content"
@@ -11,6 +10,7 @@ import { AccountButton } from "@/components/layout/account-button"
 import { SearchBar } from "@/components/navigation/search-bar"
 import { HideForAdmin } from "@/components/layout/storefront-only"
 import { DesktopNav, type NavLink } from "@/components/navigation/desktop-nav"
+import { IntentLink as Link } from "@/components/ui/intent-link"
 
 // The desktop header, on the cream page with a hairline under it. The logo and
 // the tagline sit on the left across both rows; to their right, the first row

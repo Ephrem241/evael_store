@@ -1,5 +1,4 @@
 import type { ReactNode } from "react"
-import Link from "next/link"
 import { cn } from "cn"
 
 import { BRAND_NAME } from "@/lib/brand"
@@ -16,6 +15,7 @@ import { Newsletter } from "@/components/home/newsletter"
 import { ChannelLogo } from "@/components/contact/channel-logos"
 import { ContactChannels } from "@/components/contact/contact-channels"
 import { MobileCollapsible } from "@/components/ui/mobile-collapsible"
+import { IntentLink as Link } from "@/components/ui/intent-link"
 
 const DEVELOPER_WHATSAPP_URL = "https://wa.me/251924010484"
 

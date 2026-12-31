@@ -1,14 +1,14 @@
-import Link from "next/link"
 import { ChevronRight } from "lucide-react"
 
 import { nameOf } from "@/lib/i18n/content"
 import { getT } from "@/lib/i18n/server"
 import type { Translator } from "@/lib/i18n/translator"
-import type { ProductWithCategory } from "@/lib/services/catalog"
+import type { ProductSummary } from "@/lib/services/catalog"
 import { ImagePlaceholder } from "@/components/product/image-placeholder"
 import { getCategoryIcon } from "@/components/product/category-icons"
 import { DiscountBadge } from "@/components/product/discount-badge"
 import { Price } from "@/components/product/price"
+import { IntentLink as Link } from "@/components/ui/intent-link"
 
 // How many products each tile shows.
 const PER_TILE = 2
@@ -17,7 +17,7 @@ export interface PromoTile {
   id: string
   title: string
   href: string
-  products: ProductWithCategory[]
+  products: ProductSummary[]
 }
 
 // The row of promo tiles under the categories, in the marketplace style:
@@ -72,7 +72,7 @@ async function PromoTiles({ tiles }: { tiles: PromoTile[] }) {
 
 // One product in a tile: the whole thing is one link (its name is the
 // photo's alt text), with the price under the photo.
-function PromoProduct({ product, t }: { product: ProductWithCategory; t: Translator }) {
+function PromoProduct({ product, t }: { product: ProductSummary; t: Translator }) {
   const name = nameOf(product, t.locale)
   return (
     <Link
@@ -85,7 +85,7 @@ function PromoProduct({ product, t }: { product: ProductWithCategory; t: Transla
           icon={getCategoryIcon(product.categorySlug)}
           label={name}
           imageUrl={product.image_url}
-          sizes="(min-width: 1024px) 180px, 36vw"
+          sizes="(min-width: 1024px) 180px, (min-width: 640px) calc(23vw - 46px), calc(39vw - 54px)"
           fit="contain"
           className="rounded-none transition-transform duration-200 ease-out group-hover:scale-[1.03]"
         />

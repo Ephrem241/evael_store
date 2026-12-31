@@ -1,6 +1,5 @@
 "use client"
 
-import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { LayoutDashboard, LayoutGrid, ShoppingBag, ShoppingCart, Sparkles, User } from "lucide-react"
 import { cn } from "cn"
@@ -9,6 +8,7 @@ import { useT } from "@/lib/i18n/provider"
 import type { MessageKey } from "@/lib/i18n/translator"
 import { useCurrentUser } from "@/lib/store/auth"
 import { useCartStore, selectCartCount } from "@/lib/store/cart"
+import { IntentLink as Link } from "@/components/ui/intent-link"
 
 type Tab = {
   href: string

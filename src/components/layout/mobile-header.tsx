@@ -1,4 +1,3 @@
-import Link from "next/link"
 import { Heart } from "lucide-react"
 
 import { nameOf } from "@/lib/i18n/content"
@@ -9,6 +8,7 @@ import { CartButton } from "@/components/layout/cart-button"
 import { MobileMenu } from "@/components/layout/mobile-menu"
 import { SearchBar } from "@/components/navigation/search-bar"
 import { HideForAdmin } from "@/components/layout/storefront-only"
+import { IntentLink as Link } from "@/components/ui/intent-link"
 
 const SEARCH_ID = "mobile-header-search"
 

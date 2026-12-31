@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/client"
+import { thenRefreshShop } from "@/lib/services/shop-refresh"
 import { translateDbError } from "@/lib/i18n/db-errors"
 
 // The admin's moderation queue. Admins read every review through RLS; only an
@@ -44,13 +45,21 @@ export async function fetchAdminReviews(): Promise<AdminReview[]> {
   }))
 }
 
-export async function setReviewApproved(id: string, isApproved: boolean): Promise<Result> {
+export function setReviewApproved(id: string, isApproved: boolean): Promise<Result> {
+  return thenRefreshShop(writeSetReviewApproved(id, isApproved))
+}
+
+async function writeSetReviewApproved(id: string, isApproved: boolean): Promise<Result> {
   const { error } = await createClient().from("reviews").update({ is_approved: isApproved }).eq("id", id)
   if (error) return { success: false, error: translateDbError(error.message) }
   return { success: true }
 }
 
-export async function deleteAdminReview(id: string): Promise<Result> {
+export function deleteAdminReview(id: string): Promise<Result> {
+  return thenRefreshShop(writeDeleteAdminReview(id))
+}
+
+async function writeDeleteAdminReview(id: string): Promise<Result> {
   const { error } = await createClient().from("reviews").delete().eq("id", id)
   if (error) return { success: false, error: translateDbError(error.message) }
   return { success: true }

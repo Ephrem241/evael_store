@@ -1,4 +1,5 @@
 import { translateDbError } from "@/lib/i18n/db-errors"
+import { refreshShop } from "@/lib/services/shop-refresh"
 
 // Customers' comments and feedback on a product (public.reviews, 0026). RLS
 // returns approved reviews plus the reader's own; the database keeps a new or
@@ -68,11 +69,13 @@ export async function saveReview(input: { userId: string; productId: string; rat
       { onConflict: "user_id,product_id" }
     )
   if (error) return { success: false, error: translateDbError(error.message) }
+  void refreshShop() // the product's rating may have changed
   return { success: true }
 }
 
 export async function deleteReview(id: string): Promise<Result> {
   const { error } = await (await client()).from("reviews").delete().eq("id", id)
   if (error) return { success: false, error: translateDbError(error.message) }
+  void refreshShop() // the product's rating may have changed
   return { success: true }
 }

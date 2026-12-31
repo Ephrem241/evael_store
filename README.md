@@ -238,7 +238,7 @@ The site is built for Vercel + Supabase. Do these in order; each step says where
 
 ### 1. Supabase project
 
-1. **Database.** Apply `supabase/migrations/0001` … `0033` in order (or
+1. **Database.** Apply `supabase/migrations/0001` … `0034` in order (or
    `supabase/combined-migration.sql`, which holds `0001` … `0017`, then the
    later files one by one). `0017` is the production hardening from the
    advisors' report (see [Security](#security)); `0024` and `0025` are the
@@ -288,8 +288,16 @@ Add these environment variables to **Production and Preview**:
 The server checks its configuration when it starts. In production it refuses to
 start — with the reason in the deployment log — if the Supabase address or key
 is missing, or if a secret key has been put where a public one belongs
-(`src/lib/env-check.ts`). Pick the Vercel function region nearest your Supabase
-project's region: every page makes several database requests.
+(`src/lib/env-check.ts`). `vercel.json` runs the site's functions in Dublin
+(`dub1`), next to this shop's Supabase project (AWS `eu-west-1`): every page
+asks the database for something, so the two must be close. If your project is in
+another region, change it there.
+
+What every visitor sees (listings, categories, settings) is kept in a shared
+copy on the server for up to `CATALOG_CACHE_SECONDS` (60 when unset) and
+refreshed at once by every admin save and every order. A change made straight in
+the Supabase dashboard therefore shows from
+the second visit after that time.
 Preview deployments are never indexed (robots.txt disallows everything).
 
 ### 3. Before every release

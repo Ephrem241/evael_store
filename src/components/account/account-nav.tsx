@@ -169,7 +169,6 @@ function AccountNav() {
           fading into cream behind the tagline and the logo. */}
       <div className="relative isolate overflow-hidden rounded-card border border-border bg-surface lg:hidden">
         <Image
-          unoptimized
           src="/images/home/addis-skyline.jpg"
           alt=""
           fill

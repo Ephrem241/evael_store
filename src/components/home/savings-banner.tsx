@@ -1,10 +1,10 @@
 import Image from "next/image"
-import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 
 import { getT } from "@/lib/i18n/server"
 import { Button } from "@/components/ui/button"
 import { Reveal } from "@/components/motion/reveal"
+import { IntentLink as Link } from "@/components/ui/intent-link"
 
 // "BIG SAVINGS. EVERY DAY.": the photograph (a burgundy panel on its left, a
 // shopper with bags and a city beyond on its right) covers the whole card, a
@@ -42,7 +42,8 @@ async function SavingsBanner({ percent, image, copy = {} }: { percent: number; i
       >
         <div className="absolute inset-0 -z-10">
           <Image
-            unoptimized
+            // An uploaded banner has no small copies.
+            unoptimized={!!image}
             src={image || DEFAULT_IMAGE}
             alt=""
             fill

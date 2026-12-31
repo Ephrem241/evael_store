@@ -8,15 +8,14 @@ import {
   getStockStatus,
   inActiveCategories,
   isOnSale,
-  listCategoriesWithCount,
+  facetsFromCounts,
   listProducts,
+  maxDiscountPercent,
   parseListingParams,
-  pickFeatured,
-  pickFlashDeals,
-  pickPopular,
   priceBucketLabel,
   toProduct,
   withCategory,
+  type ProductGroup,
   type ProductRow,
 } from "@/lib/services/catalog"
 import { am } from "@/locales/am"
@@ -90,22 +89,26 @@ describe("product helpers", () => {
   })
 })
 
-describe("homepage selections and categories", () => {
-  it("lists only active categories, in sort order, with their active product count", () => {
-    const list = listCategoriesWithCount(categories, products)
-    expect(list.map((c) => c.slug)).toEqual(["fashion", "kitchen"])
-    expect(list.map((c) => c.productCount)).toEqual([4, 2]) // the inactive kettle is not counted
+describe("homepage selections", () => {
+  it("finds the biggest discount, rounded as the badge on the card is", () => {
+    expect(maxDiscountPercent(products)).toBe(23) // the bag: 1,850 from 2,400
+    expect(maxDiscountPercent([wallet])).toBe(0)
   })
 
   it("picks featured, popular and on-sale products, skipping inactive ones, honouring the limit", () => {
-    expect(ids(pickFeatured(products, categories))).toEqual(["watch", "bag"])
-    expect(ids(pickFeatured(products, categories, 1))).toEqual(["watch"])
-    expect(ids(pickPopular(products, categories))).toEqual(["wallet", "mug"])
-    expect(ids(pickFlashDeals(products, categories))).toEqual(["watch", "bag"])
-    expect(pickFeatured([{ ...watch, is_active: false }], categories)).toEqual([])
+    const pick = (only: ProductGroup, from = products, pageSize = 8) =>
+      ids(listProducts(from, categories, { only, pageSize }).products)
+    expect(pick("featured")).toEqual(["watch", "bag"])
+    expect(pick("featured", products, 1)).toEqual(["watch"])
+    expect(pick("popular")).toEqual(["wallet", "mug"])
+    expect(pick("flash")).toEqual(["watch", "bag"])
+    expect(pick("featured", [{ ...watch, is_active: false }])).toEqual([])
+    // Only what a running sale event made cheaper, not what has its own discount.
+    const sale = { id: "s", name_en: "Genna", name_am: "ገና", percent: 10, ends_at: "2027-01-07T00:00:00Z" }
+    expect(pick("event", [watch, { ...wallet, sale }])).toEqual(["wallet"])
     // The admin's flash-sale switch: off hides a discounted product, on needs a discount too.
-    expect(ids(pickFlashDeals([{ ...watch, is_flash_sale: false }, { ...bag, is_flash_sale: true }], categories))).toEqual(["bag"])
-    expect(pickFlashDeals([{ ...wallet, is_flash_sale: true }], categories)).toEqual([])
+    expect(pick("flash", [{ ...watch, is_flash_sale: false }, { ...bag, is_flash_sale: true }])).toEqual(["bag"])
+    expect(pick("flash", [{ ...wallet, is_flash_sale: true }])).toEqual([])
   })
 })
 
@@ -238,6 +241,19 @@ describe("computeFilterFacets", () => {
     expect(kitchenOnly.categories.find((c) => c.slug === "fashion")!.count).toBe(0)
     const searched = computeFilterFacets(products, categories, { query: "leather" })
     expect(searched.inStockCount).toBe(2)
+  })
+
+  it("reads the database's counts into the same shape, only active categories, in shop order", () => {
+    const counts = {
+      categories: { fashion: 4, kitchen: 2 },
+      price_buckets: [2, 2, 2, 1],
+      ratings: [5, 3],
+      in_stock: 6,
+      on_sale: 2,
+      best_deal: { price: 1850, original: 2400 },
+    }
+    expect(facetsFromCounts(counts, categories)).toEqual(computeFilterFacets(products, categories))
+    expect(facetsFromCounts({ ...counts, categories: {} }, categories).categories.map((c) => c.count)).toEqual([0, 0])
   })
 
   it("never disagrees with the list it describes", () => {

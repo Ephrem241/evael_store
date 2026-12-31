@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import { Loader2 } from "lucide-react"
 
 import { useT } from "@/lib/i18n/provider"
-import type { ProductWithCategory } from "@/lib/services/catalog"
+import type { ProductSummary } from "@/lib/services/catalog"
 import { Button } from "@/components/ui/button"
 import { ProductCard } from "@/components/product/product-card"
 import type { RawParams } from "@/components/catalog/listing-url"
@@ -36,12 +36,14 @@ function LoadMoreProducts({
   categorySlug?: string
 }) {
   const t = useT()
-  const [items, setItems] = useState<ProductWithCategory[]>([])
+  const [items, setItems] = useState<ProductSummary[]>([])
   const [lastPage, setLastPage] = useState(page)
   const [loading, setLoading] = useState(false)
   const [failed, setFailed] = useState(false)
   const listRef = useRef<HTMLDivElement>(null)
   const focusFrom = useRef<number | null>(null)
+  // Two taps before the button shows as disabled must not fetch the page twice.
+  const busy = useRef(false)
 
   useEffect(() => {
     if (focusFrom.current == null) return
@@ -56,6 +58,8 @@ function LoadMoreProducts({
   const end = Math.min(lastPage * pageSize, total)
 
   async function loadMore() {
+    if (busy.current) return
+    busy.current = true
     setLoading(true)
     setFailed(false)
     const params = new URLSearchParams()
@@ -68,7 +72,7 @@ function LoadMoreProducts({
     try {
       const response = await fetch(`/api/products?${params}`)
       if (!response.ok) throw new Error(`HTTP ${response.status}`) // i18n-ignore: never shown
-      const data: { products: ProductWithCategory[]; page: number } = await response.json()
+      const data: { products: ProductSummary[]; page: number } = await response.json()
       focusFrom.current = items.length
       setItems((shown) => {
         const seen = new Set(shown.map((p) => p.id))
@@ -78,6 +82,7 @@ function LoadMoreProducts({
     } catch {
       setFailed(true)
     } finally {
+      busy.current = false
       setLoading(false)
     }
   }

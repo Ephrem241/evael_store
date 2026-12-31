@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/client"
+import { thenRefreshShop } from "@/lib/services/shop-refresh"
 import { translate } from "@/lib/i18n/translate"
 import type { SaleEvent } from "@/lib/sale-events"
 
@@ -59,27 +60,43 @@ export async function fetchAdminSaleEvents(): Promise<SaleEvent[]> {
   return (data ?? []) as SaleEvent[]
 }
 
-export async function createSaleEvent(input: SaleEventFormValues): Promise<Result<SaleEvent>> {
+export function createSaleEvent(input: SaleEventFormValues): Promise<Result<SaleEvent>> {
+  return thenRefreshShop(writeCreateSaleEvent(input))
+}
+
+async function writeCreateSaleEvent(input: SaleEventFormValues): Promise<Result<SaleEvent>> {
   const { data, error } = await createClient().from("sale_events").insert(columns(input)).select("*").single()
   if (error) return failure(error.code)
   return { success: true, data: data as SaleEvent }
 }
 
-export async function updateSaleEvent(id: string, input: SaleEventFormValues): Promise<Result<SaleEvent>> {
+export function updateSaleEvent(id: string, input: SaleEventFormValues): Promise<Result<SaleEvent>> {
+  return thenRefreshShop(writeUpdateSaleEvent(id, input))
+}
+
+async function writeUpdateSaleEvent(id: string, input: SaleEventFormValues): Promise<Result<SaleEvent>> {
   const { data, error } = await createClient().from("sale_events").update(columns(input)).eq("id", id).select("*")
   if (error) return failure(error.code)
   if (!data || data.length === 0) return { success: false, error: translate("errors.notAllowed") }
   return { success: true, data: data[0] as SaleEvent }
 }
 
-export async function setSaleEventActive(id: string, isActive: boolean): Promise<Result> {
+export function setSaleEventActive(id: string, isActive: boolean): Promise<Result> {
+  return thenRefreshShop(writeSetSaleEventActive(id, isActive))
+}
+
+async function writeSetSaleEventActive(id: string, isActive: boolean): Promise<Result> {
   const { data, error } = await createClient().from("sale_events").update({ is_active: isActive }).eq("id", id).select("id")
   if (error) return failure(error.code)
   if (!data || data.length === 0) return { success: false, error: translate("errors.notAllowed") }
   return { success: true, data: undefined }
 }
 
-export async function deleteSaleEvent(id: string): Promise<Result> {
+export function deleteSaleEvent(id: string): Promise<Result> {
+  return thenRefreshShop(writeDeleteSaleEvent(id))
+}
+
+async function writeDeleteSaleEvent(id: string): Promise<Result> {
   const { data, error } = await createClient().from("sale_events").delete().eq("id", id).select("id")
   if (error) return failure(error.code)
   if (!data || data.length === 0) return { success: false, error: translate("errors.notAllowed") }

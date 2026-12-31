@@ -28,12 +28,18 @@ export async function getDictionary(locale: Locale): Promise<Dictionary> {
 
 // What the browser receives (LocaleProvider). Namespaces that only Server
 // Components read are left out — the footer information pages (`info`) are the
-// biggest namespace and no Client Component uses them, so they would only add
+// big and no Client Component uses them, so they would only add
 // weight to every page; the same goes for `email` (read only by the server's
-// email templates). A Client Component that needs one must be given it as a
+// email templates). The admin's texts are the biggest of all: the shop gets only
+// the one its own menus show, and app/admin/layout.tsx gives the admin the rest. A Client Component that needs one must be given it as a
 // prop, or the namespace removed from this list; `t("info.…")` in the browser
 // returns the key.
 export async function getClientDictionary(locale: Locale): Promise<Dictionary> {
+  const { admin, ...dictionary } = await getAdminDictionary(locale)
+  return { ...dictionary, admin: { nav: { dashboard: admin.nav.dashboard } } as Dictionary["admin"] }
+}
+
+export async function getAdminDictionary(locale: Locale): Promise<Dictionary> {
   return { ...(await getDictionary(locale)), info: {} as Dictionary["info"], email: {} as Dictionary["email"] }
 }
 

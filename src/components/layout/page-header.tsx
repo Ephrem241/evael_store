@@ -1,5 +1,4 @@
 import type { ReactNode } from "react"
-import Link from "next/link"
 import { Search } from "lucide-react"
 import { cn } from "cn"
 
@@ -8,6 +7,7 @@ import { Breadcrumb } from "@/components/navigation/breadcrumb"
 import { BackButton } from "@/components/navigation/back-button"
 import { CartButton } from "@/components/layout/cart-button"
 import { Button } from "@/components/ui/button"
+import { IntentLink as Link } from "@/components/ui/intent-link"
 
 // The top of an inner page, drawn two ways from one piece of markup (so the
 // page has exactly one <h1> at every size):

@@ -1,4 +1,3 @@
-import Link from "next/link"
 import { ArrowRight, PartyPopper } from "lucide-react"
 import { cn } from "cn"
 
@@ -9,6 +8,7 @@ import type { CategoryWithCount } from "@/lib/services/catalog"
 import { DealsCountdown } from "@/components/home/deals-countdown"
 import { Button } from "@/components/ui/button"
 import { RemoteProductImage } from "@/components/product/remote-product-image"
+import { IntentLink as Link } from "@/components/ui/intent-link"
 
 // The banner of a running holiday / special sale (admin: /admin/sales): its
 // name, how much is off and on what, the admin's tagline, a live countdown to
