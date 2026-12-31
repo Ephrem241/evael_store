@@ -2,13 +2,14 @@ import { getT } from "@/lib/i18n/server"
 import type { ProductListResult } from "@/lib/services/catalog"
 import { ProductCard } from "@/components/product/product-card"
 import { ForYouMore } from "@/components/home/for-you-more"
-import { FEED_CARD_SIZES, FEED_GRID_CLASS } from "@/components/home/feed-grid"
+import { FEED_CARD_SIZES, FIRST_CARDS } from "@/components/home/feed-grid"
 
 // "For You": the endless product feed that closes the home page, in the
 // marketplace style. The whole active catalogue in the shop's recommended
-// order, the first page rendered on the server; the next few pages are added
-// below as the shopper scrolls, then "View more" adds the rest (for-you-more.tsx, through /api/products, the same code as
-// /shop). The page size (12) fills two, three, four or six columns evenly.
+// order. The first cards (FIRST_CARDS) are rendered on the server; the rest of
+// that page and the next few pages are added below as the shopper scrolls, then
+// "View more" adds the rest (for-you-more.tsx, through /api/products, the same
+// code as /shop). The page size (12) fills two, three, four or six columns evenly.
 async function ForYouFeed({ first }: { first: ProductListResult }) {
   if (first.products.length === 0) return null
   const t = await getT()
@@ -20,12 +21,11 @@ async function ForYouFeed({ first }: { first: ProductListResult }) {
         {t("home.forYouTitle")}
         <span aria-hidden className="h-px w-8 bg-gold sm:w-14" />
       </h2>
-      <div className={FEED_GRID_CLASS}>
-        {first.products.map((product) => (
+      <ForYouMore page={first.page} totalPages={first.totalPages} waiting={first.products.slice(FIRST_CARDS)}>
+        {first.products.slice(0, FIRST_CARDS).map((product) => (
           <ProductCard key={product.id} product={product} t={t} sizes={FEED_CARD_SIZES} />
         ))}
-      </div>
-      <ForYouMore page={first.page} totalPages={first.totalPages} />
+      </ForYouMore>
     </section>
   )
 }

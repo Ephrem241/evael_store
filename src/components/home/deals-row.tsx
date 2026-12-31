@@ -8,6 +8,8 @@ import { ProductCard } from "@/components/product/product-card"
 import { Reveal } from "@/components/motion/reveal"
 import { Button } from "@/components/ui/button"
 import { DealsCountdown } from "@/components/home/deals-countdown"
+import { DealsRowMore } from "@/components/home/deals-row-more"
+import { FIRST_CARDS } from "@/components/home/feed-grid"
 import { ProductRail } from "@/components/home/product-rail"
 import { IntentLink as Link } from "@/components/ui/intent-link"
 
@@ -104,11 +106,15 @@ async function DealsRow({
           label={t("home.carousel.rail", { title })}
           itemClassName={ITEM_WIDTH}
           bleed={false}
-          items={products.map((product) => ({
+          items={products.slice(0, FIRST_CARDS).map((product) => ({
             key: product.id,
             node: <ProductCard product={product} t={t} sizes={CARD_SIZES} density="compact" className="h-full shadow-none" />,
           }))}
-        />
+        >
+          {products.length > FIRST_CARDS && (
+            <DealsRowMore products={products.slice(FIRST_CARDS)} itemClassName={ITEM_WIDTH} sizes={CARD_SIZES} />
+          )}
+        </ProductRail>
       </section>
     </Reveal>
   )

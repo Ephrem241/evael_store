@@ -18,6 +18,7 @@ function ProductRail({
   itemClassName,
   bleed = true,
   className,
+  children,
 }: {
   id: string
   /** The region's accessible name ("Trending Products, scrollable list"). */
@@ -26,6 +27,8 @@ function ProductRail({
   itemClassName: string
   bleed?: boolean
   className?: string
+  /** More items after `items`, each with its own width. */
+  children?: ReactNode
 }) {
   return (
     <div className={cn("relative", className)}>
@@ -45,6 +48,7 @@ function ProductRail({
             {item.node}
           </div>
         ))}
+        {children}
       </div>
       <CarouselControls targetId={id} />
     </div>
