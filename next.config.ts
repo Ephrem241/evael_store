@@ -65,13 +65,8 @@ const nextConfig: NextConfig = {
   },
   // Do not advertise the framework in an `X-Powered-By` header.
   poweredByHeader: false,
-  // The Gemini SDK (the shopping assistant, src/lib/ai/gemini.ts) and what it
-  // brings along (google-auth-library, ws, protobufjs) are loaded by Node at
-  // run time instead of being bundled: bundling them stalled the route's
-  // compilation. Server only; the browser never loads it.
-  serverExternalPackages: ["@google/genai"],
-  // Pictures never go through Vercel's image optimizer: it is metered, and once
-  // the allowance ran out it answered 402 and pictures went missing. The loader
+  // Pictures never go through the host's image optimizer: it is metered, and once
+  // Vercel's allowance ran out it answered 402 and pictures went missing. The loader
   // points <Image> at the small copies kept in Storage (and, for the site's own
   // photos, in public/images/home/sized) instead. The widths are those in
   // src/lib/remote-image.ts, and 1600 for the original.

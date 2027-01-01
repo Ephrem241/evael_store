@@ -9,6 +9,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "cf:build": "opennextjs-cloudflare build && node --import tsx scripts/strip-worker-env.ts",
+    "cf:preview": "npm run cf:build && opennextjs-cloudflare preview",
+    "cf:deploy": "npm run cf:build && npm run check:secrets && opennextjs-cloudflare deploy -- --keep-vars",
     "lint": "eslint",
     "seed:catalog": "node --env-file=.env --import tsx scripts/seed-catalog.ts",
     "seed:admin": "node --env-file=.env --import tsx scripts/seed-admin.ts",
@@ -25,13 +28,14 @@
   "dependencies": {
     "@google/genai": "^2.28.0",
     "@hookform/resolvers": "^5.9.1",
+    "@opennextjs/cloudflare": "^1.21.2",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.117.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.3.0",
     "framer-motion": "^13.4.0",
     "lucide-react": "^1.47.0",
-    "next": "16.3.8",
+    "next": "16.5.3",
     "radix-ui": "^1.6.7",
     "react": "19.2.8",
     "react-dom": "19.2.8",
@@ -49,13 +53,14 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.3.8",
+    "eslint-config-next": "16.5.3",
     "shadcn": "^4.21.0",
     "sharp": "^0.35.4",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
     "typescript": "^5",
     "vite-tsconfig-paths": "^6.1.1",
-    "vitest": "^5.0.2"
+    "vitest": "^5.0.2",
+    "wrangler": "^4.177.0"
   }
 }

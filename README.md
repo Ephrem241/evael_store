@@ -234,7 +234,7 @@ screen reader.
 
 ## Going live
 
-The site is built for Vercel + Supabase. Do these in order; each step says where.
+The site is built for Cloudflare + Supabase. Do these in order; each step says where.
 
 ### 1. Supabase project
 
@@ -257,8 +257,8 @@ The site is built for Vercel + Supabase. Do these in order; each step says where
      (`https://www.your-shop.com`). **Redirect URLs** (the allow-list): add
      `https://www.your-shop.com/**` and, for local work, `http://localhost:3000/**`.
      The app sends people through `/auth/callback` (Google sign-in and password
-     reset); an address that is not on the list is refused. Preview deployments
-     need their own entry (`https://*-<your-team>.vercel.app/**`) if you test
+     reset); an address that is not on the list is refused. Add the
+     Worker's `https://evael-store.<account>.workers.dev/**` too if you test
      sign-in there.
    - *Authentication → Providers → Google*: the OAuth client's redirect URI is
      `https://<project>.supabase.co/auth/v1/callback`.
@@ -271,16 +271,43 @@ The site is built for Vercel + Supabase. Do these in order; each step says where
    - *Database → Backups*: daily backups (or point-in-time recovery) before
      real orders arrive. The free plan has neither.
 
-### 2. Hosting (Vercel)
+### 2. Hosting (Cloudflare Workers)
 
-Import the repository (Next.js preset, Node 20.9 or newer — see `engines`).
-Add these environment variables to **Production and Preview**:
+[OpenNext](https://opennext.js.org/cloudflare) turns the Next.js build into a
+Cloudflare Worker. `wrangler.jsonc` describes the Worker and
+`open-next.config.ts` its cache. Use the Workers Paid plan: the free plan's CPU
+limit per request is too small for pages rendered on the server.
+
+1. **Cache storage**, once:
+
+   ```bash
+   npx wrangler r2 bucket create evael-store-opennext-cache
+   npx wrangler d1 create evael-store-tag-cache    # put the id it prints in wrangler.jsonc
+   ```
+
+2. **Deploys from GitHub.** Cloudflare dashboard → *Workers & Pages* → *Create* →
+   import this repository, with the Worker name `evael-store`:
+   - Build command: `npm run cf:build && npm run check:secrets`
+   - Deploy command: `npx opennextjs-cloudflare deploy -- --keep-vars`
+   - Build variables: the three `NEXT_PUBLIC_` values below, and `NODE_VERSION` = `24`
+3. **Server settings.** Add the other variables below to the Worker (*Settings →
+   Variables and Secrets*, type *Secret*, or `npx wrangler secret put NAME`).
+4. **Domain.** Add the domain to Cloudflare and copy **every** existing DNS
+   record first, the e-mail ones (MX, SPF, DKIM) included. Change the nameservers
+   at the registrar, then attach the address under *Settings → Domains & Routes*.
+
+`npm run cf:deploy` deploys from your computer instead, and `npm run cf:preview`
+runs the Worker locally. On Windows both need a current
+[Visual C++ Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist).
+Always deploy with these commands: OpenNext on its own copies all of `.env` into
+the Worker, and `cf:build` takes the secrets out again
+(`scripts/strip-worker-env.ts`).
 
 | Variable | | Value |
 | --- | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | required | Supabase → Settings → API |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | required | the **anon / publishable** key — never the service-role/secret key |
-| `NEXT_PUBLIC_SITE_URL` | recommended | the public address, e.g. `https://www.your-shop.com`, no trailing slash (canonical links, sitemap, share previews). If unset, Vercel's production domain is used |
+| `NEXT_PUBLIC_SITE_URL` | recommended | the public address, e.g. `https://www.your-shop.com`, no trailing slash (canonical links, sitemap, share previews). |
 | `RESEND_API_KEY`, `EMAIL_FROM`, `SHOP_NOTIFY_EMAIL`, `EMAIL_DISPATCH_SECRET` | recommended | the store's emails — see [5. Email](#5-email-resend). Without them the shop works, but no email is sent |
 | `GEMINI_API_KEY` (and optionally `GEMINI_MODEL`) | optional | the AI shopping assistant — see [6. AI shopping assistant](#6-ai-shopping-assistant-gemini). Without it there is no chat button |
 | `SUPABASE_SERVICE_ROLE_KEY` | **do not set** | The site never uses it; only the seed scripts and the test suite do. The server prints a warning at start-up if it is present |
@@ -288,17 +315,16 @@ Add these environment variables to **Production and Preview**:
 The server checks its configuration when it starts. In production it refuses to
 start — with the reason in the deployment log — if the Supabase address or key
 is missing, or if a secret key has been put where a public one belongs
-(`src/lib/env-check.ts`). `vercel.json` runs the site's functions in Dublin
-(`dub1`), next to this shop's Supabase project (AWS `eu-west-1`): every page
-asks the database for something, so the two must be close. If your project is in
-another region, change it there.
+(`src/lib/env-check.ts`). `placement` in `wrangler.jsonc` runs the Worker next to
+this shop's Supabase project (AWS `eu-west-1`): every page asks the database for
+something, so the two must be close. If your project is in another region,
+change it there.
 
 What every visitor sees (listings, categories, settings) is kept in a shared
 copy on the server for up to `CATALOG_CACHE_SECONDS` (60 when unset) and
 refreshed at once by every admin save and every order. A change made straight in
 the Supabase dashboard therefore shows from
 the second visit after that time.
-Preview deployments are never indexed (robots.txt disallows everything).
 
 ### 3. Before every release
 
@@ -357,8 +383,8 @@ own account emails (password reset, sign-up) go through Resend too.
 3. **API key.** *API Keys* → **Create API Key** → permission **Sending
    access**, limited to that domain. Copy it (it starts with `re_` and is shown
    only once).
-4. **The server's settings.** Add these to `.env` (local) and to Vercel
-   (Production and Preview), then redeploy:
+4. **The server's settings.** Add these to `.env` (local) and to the
+   Cloudflare Worker (as secrets):
 
    | Variable | Value |
    | --- | --- |
@@ -454,10 +480,10 @@ are not stored by the shop. The privacy policy says this.
    console for that project, set a budget alert, and a quota on the Generative
    Language API if you want a hard ceiling. The app also limits each visitor to
    10 questions a minute and 60 an hour (`src/lib/ai/rate-limit.ts`). That limit
-   is kept in each server instance's memory, so on Vercel it is best effort, not
+   is kept in each server instance's memory, so on Cloudflare it is best effort, not
    a ceiling.
-3. **The server's settings.** Add these to `.env` (local) and to Vercel
-   (Production and Preview), then redeploy:
+3. **The server's settings.** Add these to `.env` (local) and to the
+   Cloudflare Worker (as secrets):
 
    | Variable | | Value |
    | --- | --- | --- |
@@ -484,7 +510,7 @@ so it goes out within seconds and works with or without email. Test orders
    browser and copy `"chat":{"id": … }` (a group's id is negative, e.g.
    `-1001234567890`). A public channel can use `@channelname` instead, with
    the bot added as an admin.
-4. Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in `.env` and in Vercel
+4. Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in `.env` and on Cloudflare
    (server-only: never `NEXT_PUBLIC_`). `EMAIL_DISPATCH_SECRET` must be set too,
    and the database must know it (`select public.set_email_dispatch_secret('…');`,
    as in [Email](#5-email-resend)).
@@ -517,7 +543,7 @@ message is retried with the next ping (up to 5 tries, for 3 days).
   `subscribe_to_newsletter()` as callable by visitors. `is_admin()` runs inside
   the row-level-security rules with the visitor's own privileges and only
   answers about the caller; the newsletter sign-up is meant to be public. It has
-  no rate limit, so if it is abused, add one in Vercel's firewall.
-- **Not included.** No error-monitoring service (server errors go to Vercel's
-  logs; `instrumentation.ts` is where to attach Sentry or similar), and the CSP
+  no rate limit, so if it is abused, add a Cloudflare rate-limiting rule.
+- **Not included.** No error-monitoring service (server errors go to the
+  Worker's logs; `instrumentation.ts` is where to attach Sentry or similar), and the CSP
   is not nonce-based (above).

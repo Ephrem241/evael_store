@@ -149,6 +149,8 @@ function isSameOrigin(request: NextRequest): boolean {
 
 function clientIp(request: NextRequest): string {
   return (
+    // Set by Cloudflare itself; a visitor can put anything in x-forwarded-for.
+    request.headers.get("cf-connecting-ip")?.trim() ||
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
     request.headers.get("x-real-ip")?.trim() ||
     "unknown"

@@ -2,7 +2,8 @@
 // assistant) can be found anywhere the public could get it (spec section 59,
 // "No exposed Supabase service role key"):
 //   1. the built site: client JavaScript and CSS (.next/static), prerendered
-//      pages and server output (.next/server) and the public/ folder;
+//      pages and server output (.next/server), the Cloudflare Worker
+//      (.open-next) and the public/ folder;
 //   2. the source files tracked by git, and any tracked .env file.
 //
 // A key is recognised by what it IS, not by where it was found: Supabase's
@@ -22,7 +23,7 @@ import path from "node:path"
 import { JWT_PATTERN, SECRET_KEY_PATTERN, jwtRole } from "../src/lib/jwt-role"
 
 const ROOT = process.cwd()
-const MAX_BYTES = 8 * 1024 * 1024
+const MAX_BYTES = 64 * 1024 * 1024 // the Cloudflare Worker is one large file
 const TEXT_EXTENSIONS = new Set([".js", ".mjs", ".cjs", ".css", ".html", ".rsc", ".json", ".txt", ".xml", ".svg", ".md", ".ts", ".tsx", ".mts", ".sql", ".yml", ".yaml", ".toml", ".env", ""])
 
 interface Finding {
@@ -109,7 +110,7 @@ async function main() {
 
   // 1. The built site.
   const built: string[] = []
-  for (const directory of [".next/static", ".next/server", "public"]) {
+  for (const directory of [".next/static", ".next/server", ".open-next", "public"]) {
     if (await scanDirectory(path.join(ROOT, directory), secrets)) built.push(directory)
   }
   const hasBuild = built.some((directory) => directory.startsWith(".next"))

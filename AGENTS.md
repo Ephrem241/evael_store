@@ -30,6 +30,7 @@ npx tsc --noEmit       # type-check
 npm run check:i18n     # fails on hard-coded UI text
 npm test               # Vitest unit tests (src/**/*.test.ts), no network
 npm run build          # production build
+npm run cf:build       # the Cloudflare Worker; never deploy a build made any other way (it strips .env secrets)
 npm run test:e2e       # Playwright against the build, uses the REAL Supabase in .env
 ```
 

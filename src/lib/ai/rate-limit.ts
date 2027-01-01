@@ -3,7 +3,7 @@
 // this server process's memory.
 //
 // Best effort, honestly described: on a host that runs several copies of the
-// server (Vercel functions), each copy counts on its own, and the counts
+// server (Cloudflare Workers), each copy counts on its own, and the counts
 // vanish when it restarts. It stops one visitor from hammering the chat; the
 // real ceiling is the spending cap set on the Gemini key (README).
 

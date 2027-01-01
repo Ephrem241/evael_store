@@ -1,0 +1,29 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The shop on Cloudflare Workers, built by OpenNext (README "2. Hosting").
+  "name": "evael-store",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Every page asks the database for something, so run next to this shop's
+  // Supabase project (AWS eu-west-1). Change it if the project moves.
+  "placement": { "region": "aws:eu-west-1" },
+  // No public address per uploaded version: those would be copies of the shop.
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "evael-store" }],
+  // Next's cache (src/lib/shop-cache.ts, the sitemap): the entries in R2, what
+  // has been refreshed (revalidateTag) in D1, timed refreshes in a queue.
+  "r2_buckets": [{ "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "evael-store-opennext-cache" }],
+  "d1_databases": [
+    {
+      "binding": "NEXT_TAG_CACHE_D1",
+      "database_name": "evael-store-tag-cache",
+      // From `npx wrangler d1 create evael-store-tag-cache`.
+      "database_id": "a3d9b198-0937-4d41-a6df-872b732f2597"
+    }
+  ],
+  "durable_objects": { "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }]
+}

@@ -1,0 +1,6 @@
+# Cloudflare serves these files itself, without the headers in next.config.ts.
+/*
+  X-Content-Type-Options: nosniff
+  Strict-Transport-Security: max-age=63072000; includeSubDomains
+/_next/static/*
+  Cache-Control: public,max-age=31536000,immutable
